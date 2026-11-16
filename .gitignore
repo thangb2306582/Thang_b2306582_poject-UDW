@@ -1,0 +1,24 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Env files (chứa mật khẩu & thông tin nhạy cảm)
+.env
+**/.env
+.env.*
+!*.example
+
+# Build outputs
+dist/
+**/dist/
+
+# Logs
+*.log
+**/logs/
+
+# Cache & OS metadata
+.DS_Store
+Thumbs.db
+*.localstorage.json*
+*localtable.json*
+graphify-out/
