@@ -1,18 +1,27 @@
 <template>
-  <div class="list-page">
+  <div class="borrow-history-page">
     <LoadingSpinner :show="loading" />
 
+    <!-- Page Header (Concept 1: Modern Header with Emerald Bar Accent) -->
     <div class="page-header">
-      <h2 class="page-title">Lịch sử mượn sách</h2>
-      <p class="page-sub">Theo dõi và quản lý các yêu cầu mượn sách của bạn</p>
+      <div class="page-header__left">
+        <h1 class="page-title">Lịch sử mượn sách</h1>
+        <p class="page-sub">Theo dõi tiến độ duyệt, lịch trình trả sách và tải biên lai phiếu mượn điện tử</p>
+      </div>
+      <div class="page-header__badge">
+        <span class="quota-pill">
+          <i class="fas fa-book-open me-1 text-emerald" aria-hidden="true"></i>
+          Hạn mức: <strong>{{ outstandingCopies }}/5</strong> quyển
+        </span>
+      </div>
     </div>
-
-
 
     <!-- Error Alert with Retry -->
     <div v-if="error" class="error-alert" role="alert" aria-live="assertive">
-      <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
-      <span class="error-alert__text">{{ error }}</span>
+      <div class="error-alert__content">
+        <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+        <span class="error-alert__text">{{ error }}</span>
+      </div>
       <div class="error-alert__actions">
         <button class="btn-retry" @click="fetchHistory" aria-label="Thử lại tải lịch sử mượn">
           <i class="fas fa-sync-alt me-1" aria-hidden="true"></i>Thử lại
@@ -20,135 +29,330 @@
         <button @click="clearError" class="error-alert__close" aria-label="Đóng thông báo lỗi">×</button>
       </div>
     </div>
-    <div v-if="successMessage" class="alert alert-success" role="status">
-      <i class="fas fa-check-circle me-2" aria-hidden="true"></i>{{ successMessage }}
+
+    <!-- Success Message Alert -->
+    <div v-if="successMessage" class="success-alert" role="status">
+      <div class="success-alert__content">
+        <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
+        <span>{{ successMessage }}</span>
+      </div>
+      <button @click="successMessage = ''" class="success-alert__close" aria-label="Đóng">×</button>
     </div>
 
-    <div class="alert alert-primary limit-info-banner" role="status">
-      <i class="fas fa-info-circle me-2" aria-hidden="true"></i>
-      Đang sử dụng <strong>{{ outstandingCopies }}</strong>/5 quyển (gồm yêu cầu chờ duyệt).
-      Còn có thể yêu cầu mượn <strong>{{ remainingCopies }}</strong> quyển.
+    <!-- 3 STATS CARDS (Concept 1: Quota & Fine Glassmorphism Overview) -->
+    <div class="stats-row">
+      <!-- Card 1: Outstanding Books -->
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--emerald">
+          <i class="fas fa-book-reader" aria-hidden="true"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Đang mượn &amp; Chờ duyệt</div>
+          <div class="stat-value">
+            {{ outstandingCopies }} / 5 <span class="stat-unit">quyển</span>
+          </div>
+          <div class="stat-sub">
+            <span>Đang chiếm hạn mức mượn</span>
+          </div>
+          <div class="progress-track" role="progressbar" :aria-valuenow="quotaPercent" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar progress-bar--emerald" :style="{ width: quotaPercent + '%' }"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Remaining Quota -->
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--blue">
+          <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Hạn mức còn lại</div>
+          <div class="stat-value">
+            {{ remainingCopies }} <span class="stat-unit">quyển</span>
+          </div>
+          <div class="stat-sub">
+            <i class="fas fa-check-circle text-success me-1" aria-hidden="true" v-if="remainingCopies > 0"></i>
+            <i class="fas fa-exclamation-circle text-warning me-1" aria-hidden="true" v-else></i>
+            <span>{{ remainingCopies > 0 ? 'Đủ điều kiện gửi yêu cầu mượn thêm' : 'Đã đạt hạn mức mượn tối đa' }}</span>
+          </div>
+          <div class="progress-track" role="progressbar" :aria-valuenow="remainingPercent" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar progress-bar--blue" :style="{ width: remainingPercent + '%' }"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Fine Status -->
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--amber">
+          <i class="fas fa-shield-alt" aria-hidden="true"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Tình trạng phí phạt</div>
+          <div class="stat-value">
+            {{ formatCurrency(totalFines) }}
+          </div>
+          <div class="stat-sub">
+            <i class="fas fa-check-circle text-success me-1" aria-hidden="true" v-if="totalFines === 0"></i>
+            <i class="fas fa-exclamation-triangle text-danger me-1" aria-hidden="true" v-else></i>
+            <span>{{ totalFines === 0 ? 'Không có phí phạt quá hạn tồn đọng' : 'Cần thanh toán phí phạt khi trả' }}</span>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-bar"
+              :class="totalFines > 0 ? 'progress-bar--danger' : 'progress-bar--emerald'"
+              style="width: 100%;"
+            ></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="toolbar">
-      <!-- Search -->
-      <div class="search-wrap">
-        <label for="history-search-input" class="visually-hidden">Tìm kiếm lịch sử mượn sách</label>
-        <i class="fas fa-search search-icon" aria-hidden="true"></i>
+    <!-- TOOLBAR: Search & Pill Filter Tabs -->
+    <div class="toolbar-card">
+      <div class="search-input-wrap">
+        <i class="fas fa-search" aria-hidden="true"></i>
         <input
           type="text"
           id="history-search-input"
-          class="search-input"
+          class="search-input-field"
           v-model="searchTerm"
-          placeholder="Tìm kiếm theo tên sách, mã sách..."
-          aria-label="Tìm kiếm theo tên sách hoặc mã sách"
+          placeholder="Tìm theo tên sách, mã phiếu..."
+          aria-label="Tìm theo tên sách hoặc mã phiếu mượn"
+        />
+        <button
+          v-if="searchTerm"
+          class="search-clear-btn"
+          @click="searchTerm = ''"
+          aria-label="Xóa từ khóa tìm kiếm"
         >
-        <button v-if="searchTerm" class="search-clear" @click="searchTerm = ''" aria-label="Xóa từ khóa tìm kiếm">
           <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
 
-      <!-- Tabs -->
-      <div class="custom-tabs" role="tablist" aria-label="Lọc theo trạng thái mượn">
-        <button class="tab-item" role="tab" :aria-selected="currentTab === 'all'" :class="{ active: currentTab === 'all' }" @click="currentTab = 'all'">Tất cả</button>
-        <button class="tab-item" role="tab" :aria-selected="currentTab === 'pending'" :class="{ active: currentTab === 'pending' }" @click="currentTab = 'pending'">Chờ duyệt</button>
-        <button class="tab-item" role="tab" :aria-selected="currentTab === 'active'" :class="{ active: currentTab === 'active' }" @click="currentTab = 'active'">Đang mượn</button>
-        <button class="tab-item" role="tab" :aria-selected="currentTab === 'returnRequested'" :class="{ active: currentTab === 'returnRequested' }" @click="currentTab = 'returnRequested'">Chờ xác nhận trả</button>
-        <button class="tab-item" role="tab" :aria-selected="currentTab === 'rejected'" :class="{ active: currentTab === 'rejected' }" @click="currentTab = 'rejected'">Bị từ chối</button>
-        <button class="tab-item" role="tab" :aria-selected="currentTab === 'returned'" :class="{ active: currentTab === 'returned' }" @click="currentTab = 'returned'">Đã trả</button>
+      <!-- Filter Pill Tabs -->
+      <div class="tab-pills-wrap" role="tablist" aria-label="Lọc theo trạng thái mượn">
+        <button
+          class="tab-pill"
+          role="tab"
+          :aria-selected="currentTab === 'all'"
+          :class="{ active: currentTab === 'all' }"
+          @click="currentTab = 'all'"
+        >
+          <span>Tất cả</span>
+          <span class="tab-badge">{{ countAll }}</span>
+        </button>
+        <button
+          class="tab-pill"
+          role="tab"
+          :aria-selected="currentTab === 'active'"
+          :class="{ active: currentTab === 'active' }"
+          @click="currentTab = 'active'"
+        >
+          <span>Đang mượn</span>
+          <span class="tab-badge">{{ countActive }}</span>
+        </button>
+        <button
+          class="tab-pill"
+          role="tab"
+          :aria-selected="currentTab === 'pending'"
+          :class="{ active: currentTab === 'pending' }"
+          @click="currentTab = 'pending'"
+        >
+          <span>Chờ duyệt</span>
+          <span class="tab-badge">{{ countPending }}</span>
+        </button>
+        <button
+          class="tab-pill"
+          role="tab"
+          :aria-selected="currentTab === 'returnRequested'"
+          :class="{ active: currentTab === 'returnRequested' }"
+          @click="currentTab = 'returnRequested'"
+        >
+          <span>Chờ xác nhận trả</span>
+          <span class="tab-badge">{{ countReturnRequested }}</span>
+        </button>
+        <button
+          class="tab-pill"
+          role="tab"
+          :aria-selected="currentTab === 'returned'"
+          :class="{ active: currentTab === 'returned' }"
+          @click="currentTab = 'returned'"
+        >
+          <span>Đã trả</span>
+          <span class="tab-badge">{{ countReturned }}</span>
+        </button>
+        <button
+          class="tab-pill"
+          role="tab"
+          :aria-selected="currentTab === 'rejected'"
+          :class="{ active: currentTab === 'rejected' }"
+          @click="currentTab = 'rejected'"
+        >
+          <span>Bị từ chối</span>
+          <span class="tab-badge">{{ countRejected }}</span>
+        </button>
       </div>
     </div>
 
-    <!-- Danh sách yêu cầu mượn sách -->
-    <div class="table-container">
+    <!-- MODERN DATA TABLE (Concept 1: Clean Card Table) -->
+    <div class="table-card">
       <div class="table-scroll-hint d-md-none" aria-hidden="true">
         <i class="fas fa-arrows-left-right me-1"></i>Cuộn ngang để xem đầy đủ thông tin
       </div>
+
       <div class="table-responsive">
         <table class="custom-table" aria-label="Bảng lịch sử mượn sách của bạn">
           <thead>
             <tr>
-              <th scope="col">Sách</th>
-              <th scope="col">Ngày mượn</th>
-              <th scope="col">Ngày trả</th>
-              <th scope="col">Tiền phạt</th>
-              <th scope="col">Trạng thái</th>
-              <th scope="col">Thao tác</th>
+              <th scope="col" style="min-width: 280px;">Thông tin sách mượn</th>
+              <th scope="col" style="min-width: 140px;">Ngày nhận</th>
+              <th scope="col" style="min-width: 170px;">Hạn trả dự kiến</th>
+              <th scope="col" style="min-width: 150px;">Trạng thái</th>
+              <th scope="col" style="min-width: 130px; text-align: center;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="request in filteredRequests" :key="`${request.maPhieuMuon}:${request.maDocGia}`">
+            <tr
+              v-for="request in filteredRequests"
+              :key="`${request.maPhieuMuon}:${request.maDocGia || request.DocGia?.maDocGia || 'docgia'}`"
+            >
+              <!-- Book info with mini cover and meta tags -->
               <td>
-                <div class="book-info-cell" v-for="ct in request.ChiTietPhieuMuons" :key="`${ct.maChiTietPM}:${ct.maPhieuMuon}:${ct.maSach}`">
-                  <div class="fw-bold text-dark">{{ ct.Sach?.tenSach || 'N/A' }}</div>
-                  <div class="text-sm text-muted">Mã sách: {{ ct.Sach?.maSach || 'N/A' }} | SL: {{ ct.soLuongSachMuon || 1 }}</div>
+                <div
+                  class="book-cell"
+                  v-for="ct in request.ChiTietPhieuMuons"
+                  :key="`${ct.maChiTietPM}:${ct.maPhieuMuon}:${ct.maSach}`"
+                >
+                  <div class="book-mini-cover">
+                    <img
+                      :src="getImageUrl(ct.Sach?.imagePath)"
+                      :alt="ct.Sach?.tenSach || 'Bìa sách'"
+                      @error="onImgError"
+                    />
+                  </div>
+                  <div class="book-cell-info">
+                    <div class="book-cell-title" :title="ct.Sach?.tenSach || 'N/A'">
+                      {{ ct.Sach?.tenSach || 'N/A' }}
+                    </div>
+                    <div class="book-cell-meta">
+                      <span class="code-pill">Mã: {{ ct.Sach?.maSach || 'N/A' }}</span>
+                      <span class="qty-pill">SL: {{ ct.soLuongSachMuon || 1 }} quyển</span>
+                      <span class="phieu-pill">Phiếu: #PM{{ String(request.maPhieuMuon).padStart(2, '0') }}</span>
+                    </div>
+                  </div>
                 </div>
               </td>
-              <td>{{ formatDate(request.ngayMuon) }}</td>
+
+              <!-- Loan Date -->
               <td>
-                {{ request.ngayTra ? formatDate(request.ngayTra) : '—' }}
-                <span v-if="(request.trangThai === 'Đã duyệt' || request.trangThai === 'Đang mượn') && new Date(request.ngayTra) < new Date()" class="badge bg-danger ms-2">
-                  <i class="fas fa-exclamation-circle me-1" aria-hidden="true"></i> Quá hạn
-                </span>
+                <div class="date-box">
+                  <span class="date-main">{{ formatDate(request.ngayMuon) }}</span>
+                  <span class="date-sub">{{ getDayOfWeek(request.ngayMuon) }}</span>
+                </div>
               </td>
+
+              <!-- Due Date & Countdown Tag -->
               <td>
-                <span v-if="request.trangThai === 'Đã trả' && hasReturns(request) && getTotalFine(request) > 0" class="text-danger fw-bold">
-                  {{ formatCurrency(getTotalFine(request)) }}
-                </span>
-                <span v-else>—</span>
+                <div class="date-box">
+                  <span class="date-main">{{ request.ngayTra ? formatDate(request.ngayTra) : '—' }}</span>
+                  <div v-if="['Đang mượn', 'Chờ xác nhận trả', 'Đã duyệt'].includes(request.trangThai)">
+                    <span v-if="getRemainingDays(request.ngayTra) > 0" class="due-pill due-pill--ok">
+                      <i class="fas fa-clock" aria-hidden="true"></i>
+                      Còn {{ getRemainingDays(request.ngayTra) }} ngày
+                    </span>
+                    <span v-else-if="getRemainingDays(request.ngayTra) === 0" class="due-pill due-pill--warning">
+                      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                      Hạn trả hôm nay
+                    </span>
+                    <span v-else class="due-pill due-pill--danger">
+                      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                      Trả trễ {{ Math.abs(getRemainingDays(request.ngayTra)) }} ngày
+                    </span>
+                  </div>
+                  <div v-else-if="request.trangThai === 'Đã trả'">
+                    <span class="due-pill due-pill--returned">
+                      <i class="fas fa-check" aria-hidden="true"></i>
+                      Đã hoàn tất trả
+                    </span>
+                    <span
+                      v-if="hasReturns(request) && getTotalFine(request) > 0"
+                      class="fine-tag-badge ms-1"
+                      :title="'Phí phạt: ' + formatCurrency(getTotalFine(request))"
+                    >
+                      Phạt {{ formatCurrency(getTotalFine(request)) }}
+                    </span>
+                  </div>
+                </div>
               </td>
+
+              <!-- Status Badge -->
               <td>
                 <span class="status-badge" :class="getStatusBadgeClass(request.trangThaiHienThi || request.trangThai)">
-                  <i :class="getStatusIconClass(request.trangThaiHienThi || request.trangThai) + ' me-1'" aria-hidden="true"></i>
-                  {{ request.trangThaiHienThi || request.trangThai }}
+                  <i :class="getStatusIconClass(request.trangThaiHienThi || request.trangThai)" aria-hidden="true"></i>
+                  <span>{{ request.trangThaiHienThi || request.trangThai }}</span>
                 </span>
               </td>
-              <td class="action-cell">
-                <button
-                  v-if="request.trangThai === 'Đang mượn' && !request.yeuCauTraAt"
-                  class="action-btn action-btn--primary"
-                  title="Yêu cầu trả sách"
-                  aria-label="Gửi yêu cầu trả sách"
-                  :disabled="returnRequestLoading"
-                  @click="requestReturn(request)"
-                >
-                  <i class="fas fa-undo" aria-hidden="true"></i>
-                </button>
-                <button
-                  v-if="['Đang mượn', 'Đã trả'].includes(request.trangThai)"
-                  class="action-btn action-btn--primary"
-                  title="Tải phiếu mượn PDF"
-                  aria-label="Tải phiếu mượn PDF"
-                  @click="downloadBorrowSlip(request.maPhieuMuon, request.maDocGia || request.DocGia?.maDocGia)"
-                >
-                  <i class="fas fa-file-download" aria-hidden="true"></i>
-                </button>
-                <button
-                  v-if="request.trangThai === 'Đã trả' && hasReturns(request)"
-                  class="action-btn action-btn--info"
-                  title="Tải phiếu trả PDF"
-                  aria-label="Tải phiếu trả PDF"
-                  @click="downloadReturnSlip(firstReturn(request)?.returnRow.maPhieuTra, firstReturn(request)?.detail.maChiTietPM)"
-                >
-                  <i class="fas fa-file-invoice" aria-hidden="true"></i>
-                </button>
-                <button
-                  v-if="request.trangThai === 'Đã trả' && firstPenalizedReturn(request) !== null"
-                  class="action-btn action-btn--warning"
-                  title="Tải phiếu phạt PDF"
-                  aria-label="Tải phiếu phạt PDF"
-                  @click="downloadPenaltyForm(firstPenalizedReturn(request)?.returnRow.maPhieuTra, firstPenalizedReturn(request)?.detail.maChiTietPM)"
-                >
-                  <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-                </button>
+
+              <!-- Action Buttons -->
+              <td>
+                <div class="action-group">
+                  <!-- Return Request Button -->
+                  <button
+                    v-if="request.trangThai === 'Đang mượn' && !request.yeuCauTraAt"
+                    class="btn-act btn-act--return"
+                    title="Gửi yêu cầu trả sách đến thư viện"
+                    aria-label="Gửi yêu cầu trả sách"
+                    :disabled="returnRequestLoading"
+                    @click="requestReturn(request)"
+                  >
+                    <i class="fas fa-undo" aria-hidden="true"></i>
+                  </button>
+
+                  <!-- Download Borrow Slip PDF -->
+                  <button
+                    v-if="['Đang mượn', 'Đã trả'].includes(request.trangThai)"
+                    class="btn-act btn-act--pdf"
+                    title="Tải phiếu mượn PDF"
+                    aria-label="Tải phiếu mượn PDF"
+                    @click="downloadBorrowSlip(request.maPhieuMuon, request.maDocGia || request.DocGia?.maDocGia)"
+                  >
+                    <i class="fas fa-file-download" aria-hidden="true"></i>
+                  </button>
+
+                  <!-- Download Return Slip PDF -->
+                  <button
+                    v-if="request.trangThai === 'Đã trả' && hasReturns(request)"
+                    class="btn-act btn-act--invoice"
+                    title="Tải phiếu trả PDF"
+                    aria-label="Tải phiếu trả PDF"
+                    @click="downloadReturnSlip(firstReturn(request)?.returnRow.maPhieuTra, firstReturn(request)?.detail.maChiTietPM)"
+                  >
+                    <i class="fas fa-file-invoice" aria-hidden="true"></i>
+                  </button>
+
+                  <!-- Download Penalty Form PDF -->
+                  <button
+                    v-if="request.trangThai === 'Đã trả' && firstPenalizedReturn(request) !== null"
+                    class="btn-act btn-act--penalty"
+                    title="Tải biên lai phạt PDF"
+                    aria-label="Tải biên lai phạt PDF"
+                    @click="downloadPenaltyForm(firstPenalizedReturn(request)?.returnRow.maPhieuTra, firstPenalizedReturn(request)?.detail.maChiTietPM)"
+                  >
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                  </button>
+                </div>
               </td>
             </tr>
+
+            <!-- Empty State -->
             <tr v-if="filteredRequests.length === 0">
-              <td colspan="6">
+              <td colspan="5">
                 <div class="empty-state">
-                  <i class="fas fa-inbox fa-3x mb-3 opacity-30" aria-hidden="true"></i>
-                  <h5>Không có dữ liệu</h5>
-                  <p class="text-muted">Chưa có lịch sử mượn sách nào phù hợp với bộ lọc hiện tại.</p>
+                  <div class="empty-state__icon">
+                    <i class="fas fa-inbox" aria-hidden="true"></i>
+                  </div>
+                  <h5 class="empty-state__title">Không tìm thấy phiếu mượn</h5>
+                  <p class="empty-state__sub">Chưa có lịch sử mượn sách nào phù hợp với bộ lọc hiện tại.</p>
                 </div>
               </td>
             </tr>
@@ -166,6 +370,9 @@ import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { showError } from '@/utils/notifications';
 import api from '@/services/api';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050';
+const DEFAULT_BOOK_IMG = '/uploads/sach/default-book.png';
+
 export default {
   name: 'BorrowHistory',
   components: { LoadingSpinner },
@@ -179,13 +386,40 @@ export default {
     const searchTerm = ref('');
 
     const borrowHistory = computed(() => store.getters['borrow/borrowHistory'] || []);
+
     const outstandingCopies = computed(() => borrowHistory.value
       .filter(request => ['Chờ duyệt', 'Đang mượn'].includes(request.trangThai))
       .reduce((total, request) => total + (request.ChiTietPhieuMuons || []).reduce(
         (quantity, detail) => quantity + Number(detail.soLuongSachMuon || 0),
         0
       ), 0));
+
     const remainingCopies = computed(() => Math.max(0, 5 - outstandingCopies.value));
+    const quotaPercent = computed(() => Math.min(100, Math.round((outstandingCopies.value / 5) * 100)));
+    const remainingPercent = computed(() => Math.min(100, Math.round((remainingCopies.value / 5) * 100)));
+
+    const getReturns = (request) => (request.ChiTietPhieuMuons || []).flatMap(detail =>
+      (detail.PhieuTra || []).map(returnRow => ({ detail, returnRow }))
+    );
+    const hasReturns = (request) => getReturns(request).length > 0;
+    const firstReturn = (request) => getReturns(request)[0] || null;
+    const firstPenalizedReturn = (request) => getReturns(request).find(
+      ({ returnRow }) => Number(returnRow.tienPhat) > 0
+    ) || null;
+    const getTotalFine = (request) => getReturns(request).reduce(
+      (total, { returnRow }) => total + Number(returnRow.tienPhat || 0), 0
+    );
+
+    const totalFines = computed(() => {
+      return borrowHistory.value.reduce((total, req) => total + getTotalFine(req), 0);
+    });
+
+    const countAll = computed(() => borrowHistory.value.length);
+    const countActive = computed(() => borrowHistory.value.filter(r => r.trangThai === 'Đang mượn' && !r.yeuCauTraAt).length);
+    const countPending = computed(() => borrowHistory.value.filter(r => r.trangThai === 'Chờ duyệt').length);
+    const countReturnRequested = computed(() => borrowHistory.value.filter(r => r.trangThai === 'Đang mượn' && !!r.yeuCauTraAt).length);
+    const countRejected = computed(() => borrowHistory.value.filter(r => r.trangThai === 'Từ chối').length);
+    const countReturned = computed(() => borrowHistory.value.filter(r => r.trangThai === 'Đã trả').length);
 
     const filteredRequests = computed(() => {
       let results = borrowHistory.value;
@@ -201,49 +435,67 @@ export default {
 
       if (searchTerm.value.trim()) {
         const search = searchTerm.value.toLowerCase().trim();
-        results = results.filter(request =>
-          (request.ChiTietPhieuMuons || []).some(ct =>
+        results = results.filter(request => {
+          const matchPhieu = String(request.maPhieuMuon).toLowerCase().includes(search) ||
+                             `#pm${request.maPhieuMuon}`.includes(search);
+          const matchBook = (request.ChiTietPhieuMuons || []).some(ct =>
             ct.Sach?.tenSach?.toLowerCase().includes(search) ||
             ct.Sach?.maSach?.toString().includes(search)
-          )
-        );
+          );
+          return matchPhieu || matchBook;
+        });
       }
 
       return results;
     });
 
-    const getReturns = (request) => (request.ChiTietPhieuMuons || []).flatMap(detail =>
-      (detail.PhieuTra || []).map(returnRow => ({ detail, returnRow }))
-    );
-    const hasReturns = (request) => getReturns(request).length > 0;
-    const firstReturn = (request) => getReturns(request)[0] || null;
-    const firstPenalizedReturn = (request) => getReturns(request).find(
-      ({ returnRow }) => Number(returnRow.tienPhat) > 0
-    ) || null;
-    const getTotalFine = (request) => getReturns(request).reduce(
-      (total, { returnRow }) => total + Number(returnRow.tienPhat || 0), 0
-    );
-
     const formatCurrency = (value) => {
       return new Intl.NumberFormat('vi-VN', {
         style: 'currency',
         currency: 'VND'
-      }).format(value);
+      }).format(value || 0);
     };
+
     const formatDate = (date) => {
       return date ? new Date(date).toLocaleDateString('vi-VN') : '—';
     };
 
+    const getDayOfWeek = (date) => {
+      if (!date) return '';
+      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      return days[new Date(date).getDay()] || '';
+    };
+
+    const getRemainingDays = (ngayTra) => {
+      if (!ngayTra) return null;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const due = new Date(ngayTra);
+      due.setHours(0, 0, 0, 0);
+      const diffTime = due.getTime() - now.getTime();
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    };
+
+    const getImageUrl = (imagePath) => {
+      if (!imagePath) return `${API_URL}/${DEFAULT_BOOK_IMG.replace(/^\//, '')}`;
+      if (imagePath.startsWith('http')) return imagePath;
+      return `${API_URL}/${imagePath.replace(/^\//, '')}`;
+    };
+
+    const onImgError = (e) => {
+      e.target.src = `${API_URL}/${DEFAULT_BOOK_IMG.replace(/^\//, '')}`;
+    };
+
     const getStatusBadgeClass = (status) => {
       const classes = {
-        'Chờ duyệt': 'badge bg-warning text-dark',
-        'Đã duyệt': 'badge bg-success',
-        'Đang mượn': 'badge bg-success',
-        'Chờ xác nhận trả': 'badge bg-info text-dark',
-        'Từ chối': 'badge bg-danger',
-        'Đã trả': 'badge bg-secondary'
+        'Chờ duyệt': 'status-badge--pending',
+        'Đã duyệt': 'status-badge--active',
+        'Đang mượn': 'status-badge--active',
+        'Chờ xác nhận trả': 'status-badge--requested',
+        'Từ chối': 'status-badge--rejected',
+        'Đã trả': 'status-badge--returned'
       };
-      return classes[status] || 'badge-secondary';
+      return classes[status] || 'status-badge--returned';
     };
 
     const getStatusIconClass = (status) => {
@@ -366,7 +618,18 @@ export default {
       searchTerm,
       outstandingCopies,
       remainingCopies,
+      quotaPercent,
+      remainingPercent,
+      totalFines,
+      countAll,
+      countActive,
+      countPending,
+      countReturnRequested,
+      countRejected,
+      countReturned,
       formatDate,
+      getDayOfWeek,
+      getRemainingDays,
       formatCurrency,
       hasReturns,
       firstReturn,
@@ -374,6 +637,8 @@ export default {
       getTotalFine,
       getStatusBadgeClass,
       getStatusIconClass,
+      getImageUrl,
+      onImgError,
       clearError,
       downloadBorrowSlip,
       downloadReturnSlip,
@@ -386,57 +651,93 @@ export default {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-/* ── Shared Variables ────────────────────────────────────── */
-.list-page {
-  --c-primary:    #2563eb;
-  --c-primary-dk: #1d4ed8;
-  --c-bg:         #f8fafc;
-  --c-surface:    #ffffff;
-  --c-border:     #e2e8f0;
-  --c-text:       #0f172a;
-  --c-muted:      #64748b;
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body:    'Outfit', system-ui, sans-serif;
-  --trans:        0.2s ease;
-  font-family: var(--font-body);
-  color: var(--c-text);
-  min-height: 100vh;
-  padding: 2rem 1.5rem 4rem;
-  background: var(--c-bg);
+/* ── Container ───────────────────────────────────────────── */
+.borrow-history-page {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: #123328;
+  padding: 1.5rem 0.5rem 3.5rem;
+  min-height: 80vh;
 }
 
-.page-header { margin-bottom: 2rem; }
-.page-title { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; margin: 0 0 0.2rem; }
-.page-sub { color: var(--c-muted); font-size: 0.95rem; margin: 0; }
-
-/* ── Error Alert ─────────────────────────────────────────── */
-.error-alert {
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  color: #991b1b;
-  padding: 0.85rem 1.25rem;
-  border-radius: 12px;
+/* ── Page Header ─────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+.page-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #123328;
+  letter-spacing: -0.4px;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  gap: 10px;
+  margin-bottom: 0.25rem;
 }
-.error-alert__text {
+.page-title::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 24px;
+  background: #1e6b53;
+  border-radius: 4px;
+}
+.page-sub {
+  font-size: 0.9rem;
+  color: #5d756a;
+  margin: 0;
+  padding-left: 15px;
+}
+.quota-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(30, 107, 83, 0.2);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #123328;
+  box-shadow: 0 2px 8px rgba(18, 50, 38, 0.04);
+}
+.text-emerald { color: #1e6b53; }
+
+/* ── Alerts ──────────────────────────────────────────────── */
+.error-alert, .success-alert {
+  padding: 0.85rem 1.25rem;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+.error-alert {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+.error-alert__content, .success-alert__content {
+  display: flex;
+  align-items: center;
   flex: 1;
   font-weight: 500;
-  font-size: 0.92rem;
 }
 .error-alert__actions {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-left: auto;
+  gap: 0.5rem;
 }
 .btn-retry {
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #f87171;
   color: #b91c1c;
   padding: 0.35rem 0.85rem;
@@ -446,109 +747,518 @@ export default {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  transition: all var(--trans);
+  transition: all 0.2s;
 }
 .btn-retry:hover {
   background: #fee2e2;
-  border-color: #ef4444;
 }
-.error-alert__close {
+.error-alert__close, .success-alert__close {
   background: none;
   border: none;
   font-size: 1.25rem;
   line-height: 1;
-  color: #991b1b;
+  color: inherit;
   cursor: pointer;
-  padding: 0.2rem;
+  padding: 0.2rem 0.4rem;
   border-radius: 4px;
+  opacity: 0.7;
 }
-.error-alert__close:hover {
-  background: rgba(185, 28, 28, 0.1);
+.error-alert__close:hover, .success-alert__close:hover { opacity: 1; }
+
+.success-alert {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
 }
 
-.limit-info-banner {
+/* ── 3 STATS CARDS ───────────────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+@media (max-width: 991px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+.stat-card {
+  background: #ffffff;
+  border: 1px solid rgba(30, 107, 83, 0.14);
+  border-radius: 18px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 4px 16px rgba(18, 50, 38, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(18, 50, 38, 0.06);
+}
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.stat-icon--emerald {
+  background: rgba(30, 107, 83, 0.1);
+  color: #1e6b53;
+}
+.stat-icon--amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+.stat-icon--blue {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+.stat-info { flex: 1; }
+.stat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #647b71;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #123328;
+  margin: 3px 0;
+}
+.stat-unit {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #647b71;
+}
+.stat-sub {
+  font-size: 11.5px;
+  color: #5a7569;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: #eef3f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.progress-bar--emerald {
+  background: linear-gradient(90deg, #1fa57a, #165340);
+}
+.progress-bar--blue {
+  background: linear-gradient(90deg, #38bdf8, #0284c7);
+}
+.progress-bar--danger {
+  background: linear-gradient(90deg, #f87171, #dc2626);
+}
+
+/* ── TOOLBAR: Search & Pill Tabs ─────────────────────────── */
+.toolbar-card {
+  background: #ffffff;
+  border: 1px solid rgba(30, 107, 83, 0.12);
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 4px 16px rgba(18, 50, 38, 0.03);
+  flex-wrap: wrap;
+}
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+}
+.search-input-wrap i {
+  position: absolute;
+  left: 14px;
+  color: #1e6b53;
+  font-size: 13.5px;
+}
+.search-input-field {
+  width: 100%;
+  height: 42px;
+  padding: 0 36px 0 38px;
+  border: 1.5px solid #dce4e0;
   border-radius: 12px;
-  font-weight: 500;
-  margin-bottom: 1.5rem;
+  font-family: inherit;
+  font-size: 13px;
+  color: #123328;
+  background: #fbfcfb;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input-field:focus {
+  border-color: #1e6b53;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(30, 107, 83, 0.1);
+}
+.search-clear-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #8b9e95;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 12px;
+}
+.search-clear-btn:hover { color: #123328; }
+
+.tab-pills-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+.tab-pills-wrap::-webkit-scrollbar { display: none; }
+.tab-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #536b61;
+  background: #f1f5f2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab-pill:hover {
+  background: #e5ece7;
+  color: #1e6b53;
+}
+.tab-pill.active {
+  background: #1e6b53;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(30, 107, 83, 0.25);
+}
+.tab-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.tab-pill.active .tab-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+.tab-pill:not(.active) .tab-badge {
+  background: rgba(30, 107, 83, 0.1);
+  color: #1e6b53;
 }
 
-/* ── Toolbar (Search + Tabs) ─────────────────────────────── */
-.toolbar { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
-@media (min-width: 768px) {
-  .toolbar { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+/* ── MODERN DATA TABLE ───────────────────────────────────── */
+.table-card {
+  background: #ffffff;
+  border: 1px solid rgba(30, 107, 83, 0.12);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(18, 50, 38, 0.04);
 }
-
-.search-wrap { position: relative; width: 100%; max-width: 400px; }
-.search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--c-muted); }
-.search-input { width: 100%; padding: 0.75rem 2.5rem; border: 1.5px solid var(--c-border); border-radius: 10px; background: var(--c-surface); outline: none; font-family: var(--font-body); transition: all var(--trans); }
-.search-input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-.search-clear { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--c-muted); cursor: pointer; }
-
-.custom-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
-.custom-tabs::-webkit-scrollbar { display: none; }
-.tab-item { padding: 0.6rem 1.2rem; border: none; background: var(--c-surface); border-radius: 20px; font-family: var(--font-body); font-weight: 500; color: var(--c-muted); cursor: pointer; white-space: nowrap; transition: all var(--trans); border: 1px solid var(--c-border); }
-.tab-item:hover { background: #f1f5f9; color: var(--c-text); }
-.tab-item.active { background: var(--c-text); color: white; border-color: var(--c-text); }
-
-/* ── Table ───────────────────────────────────────────────── */
-.table-container { background: var(--c-surface); border-radius: 16px; border: 1px solid var(--c-border); overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
 .table-scroll-hint {
   padding: 0.5rem 1rem;
-  background: #f1f5f9;
-  color: var(--c-muted);
+  background: #f8faf9;
+  color: #647b71;
   font-size: 0.8rem;
-  border-bottom: 1px solid var(--c-border);
+  border-bottom: 1px solid #ebe6dc;
   text-align: center;
 }
 .table-responsive { overflow-x: auto; }
-.custom-table { width: 100%; border-collapse: collapse; min-width: 800px; }
-.custom-table th, .custom-table td { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--c-border); text-align: left; vertical-align: middle; }
-.custom-table th { background: #f8fafc; color: var(--c-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-.custom-table tbody tr { transition: background var(--trans); }
-.custom-table tbody tr:hover { background: #f8fafc; }
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.custom-table th {
+  padding: 14px 20px;
+  background: #fafaf7;
+  border-bottom: 1px solid #ebe6dc;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #647b71;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.custom-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f2ede4;
+  font-size: 13.5px;
+  vertical-align: middle;
+  color: #123328;
+}
+.custom-table tbody tr:hover td {
+  background: #fbfcfb;
+}
 
-.book-info-cell { margin-bottom: 0.5rem; }
-.book-info-cell:last-child { margin-bottom: 0; }
-.text-sm { font-size: 0.85rem; }
-.fw-bold { font-weight: 600; }
-.text-muted { color: var(--c-muted); }
-.text-dark { color: var(--c-text); }
-.text-danger { color: #dc2626; }
-
-/* ── Badges ──────────────────────────────────────────────── */
-.status-badge {
-  padding: 0.45rem 0.85rem;
+/* Book Cell */
+.book-cell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.book-cell:last-child { margin-bottom: 0; }
+.book-mini-cover {
+  width: 44px;
+  height: 58px;
   border-radius: 8px;
-  font-size: 0.83rem;
+  background: #ebe7de;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.book-mini-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.book-cell-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.book-cell-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #123328;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+}
+.book-cell-meta {
+  font-size: 11.5px;
+  color: #6e887d;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.code-pill {
+  background: #f0f4f1;
+  padding: 2px 8px;
+  border-radius: 6px;
   font-weight: 600;
+  color: #2b5042;
+}
+.qty-pill {
+  color: #556c62;
+  font-weight: 500;
+}
+.phieu-pill {
+  font-weight: 700;
+  color: #1e6b53;
+}
+
+/* Date Box */
+.date-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.date-main {
+  font-size: 13px;
+  font-weight: 700;
+  color: #123328;
+}
+.date-sub {
+  font-size: 11.5px;
+  color: #647b71;
+  font-weight: 500;
+}
+.due-pill {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-top: 3px;
+  width: fit-content;
 }
-.badge-warning { background: #fef3c7; color: #92400e; }
-.badge-success { background: #dcfce7; color: #166534; }
-.badge-danger { background: #fee2e2; color: #991b1b; }
-.badge-info { background: #e0f2fe; color: #075985; }
-.badge-secondary { background: #f1f5f9; color: #475569; }
-
-/* ── Actions ─────────────────────────────────────────────── */
-.action-cell { display: flex; gap: 0.5rem; }
-.action-btn { width: 38px; height: 38px; border-radius: 8px; border: none; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all var(--trans); color: white; }
-.action-btn--primary { background: var(--c-primary); }
-.action-btn--primary:hover { background: var(--c-primary-dk); }
-.action-btn--info { background: #0ea5e9; }
-.action-btn--info:hover { background: #0284c7; }
-.action-btn--warning { background: #f59e0b; }
-.action-btn--warning:hover { background: #d97706; }
-
-/* ── Focus Visible ───────────────────────────────────────── */
-button:focus-visible,
-input:focus-visible,
-.tab-item:focus-visible {
-  outline: 2px solid var(--c-primary);
-  outline-offset: 2px;
+.due-pill--ok {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+.due-pill--warning {
+  background: #fefce8;
+  color: #a16207;
+  border: 1px solid #fef08a;
+}
+.due-pill--danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+.due-pill--returned {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+.fine-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #dc2626;
 }
 
-/* ── Empty State ─────────────────────────────────────────── */
-.empty-state { text-align: center; padding: 3rem 1rem; color: var(--c-muted); }
-.empty-state h5 { font-family: var(--font-display); font-weight: 600; color: var(--c-text); margin-bottom: 0.5rem; }
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-badge--active {
+  background: rgba(30, 107, 83, 0.1);
+  color: #1e6b53;
+  border: 1px solid rgba(30, 107, 83, 0.25);
+}
+.status-badge--pending {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+.status-badge--returned {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+.status-badge--requested {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+.status-badge--rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+/* Action Group */
+.action-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-act {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-act--return {
+  background: rgba(30, 107, 83, 0.1);
+  color: #1e6b53;
+  border: 1px solid rgba(30, 107, 83, 0.25);
+}
+.btn-act--return:hover:not(:disabled) {
+  background: #1e6b53;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(30, 107, 83, 0.25);
+}
+.btn-act--pdf {
+  background: #f1f5f2;
+  color: #3b5247;
+  border: 1px solid #dce4e0;
+}
+.btn-act--pdf:hover {
+  background: #1e6b53;
+  color: #ffffff;
+  border-color: #1e6b53;
+}
+.btn-act--invoice {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+.btn-act--invoice:hover {
+  background: #15803d;
+  color: #ffffff;
+}
+.btn-act--penalty {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+.btn-act--penalty:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+.btn-act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3.5rem 1rem;
+}
+.empty-state__icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: #f1f5f2;
+  color: #647b71;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  margin: 0 auto 1rem;
+}
+.empty-state__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #123328;
+  margin-bottom: 0.35rem;
+}
+.empty-state__sub {
+  font-size: 0.88rem;
+  color: #647b71;
+  margin: 0;
+}
 </style>

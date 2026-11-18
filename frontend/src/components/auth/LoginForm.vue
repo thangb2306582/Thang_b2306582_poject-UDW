@@ -2,12 +2,11 @@
   <div class="login-page">
     <LoadingSpinner :show="loading" />
 
-    <!-- Ambient Glow Orbs -->
+    <!-- Ambient Subtle Glow Orbs (Emerald & Warm Ivory Tone) -->
     <div class="glow-orb glow-orb--1" aria-hidden="true"></div>
     <div class="glow-orb glow-orb--2" aria-hidden="true"></div>
-    <div class="glow-orb glow-orb--3" aria-hidden="true"></div>
 
-    <!-- Back to Home Link -->
+    <!-- Back to Home Button -->
     <a v-if="isPort5181" href="http://localhost:5180" class="btn-back-home" aria-label="Quay về Cổng Độc giả">
       <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Cổng Độc giả
     </a>
@@ -20,16 +19,18 @@
       <!-- Left Panel: Hero Showcase -->
       <div class="auth-showcase">
         <div class="showcase-content">
+          <!-- Brand Badge -->
           <div class="brand-badge">
             <div class="brand-icon">
-              <i :class="isStaff ? 'fas fa-user-shield' : 'fas fa-university'" aria-hidden="true"></i>
+              <i :class="isStaff ? 'fas fa-user-shield' : 'fas fa-book-reader'" aria-hidden="true"></i>
             </div>
             <div class="brand-info">
               <span class="brand-sub">{{ isStaff ? 'HỆ THỐNG QUẢN TRỊ NỘI BỘ' : 'HỆ THỐNG QUẢN LÝ' }}</span>
-              <span class="brand-name">{{ isStaff ? 'CÁN BỘ THƯ VIỆN CTU' : 'THƯ VIỆN SỐ CTU' }}</span>
+              <span class="brand-name">{{ isStaff ? 'CÁN BỘ THƯ VIỆN' : 'THƯ VIỆN SÁCH ONLINE' }}</span>
             </div>
           </div>
 
+          <!-- Hero Titles -->
           <div class="showcase-hero">
             <h2 class="showcase-title" v-if="!isStaff">
               Khám phá kho tàng <br />
@@ -43,15 +44,16 @@
               Truy cập nhanh chóng hàng chục ngàn tài liệu giáo trình, sách nghiên cứu và quản lý lịch trình mượn trả trực tuyến 24/7.
             </p>
             <p class="showcase-desc" v-else>
-              Giám sát chỉ số KPI, quản trị danh mục sách, tác giả và kiểm soát giao dịch duyệt mượn trả an toàn với ACID transaction.
+              Giám sát chỉ số KPI, quản trị danh mục sách, tác giả và kiểm soát giao dịch duyệt mượn trả an toàn với CSDL MongoDB.
             </p>
           </div>
 
+          <!-- Feature Pills for Reader -->
           <div class="feature-pills" v-if="!isStaff">
             <div class="feature-item">
               <div class="feature-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
               <div class="feature-text">
-                <strong>50,000+ Đầu sách</strong>
+                <strong>12,000+ Đầu sách</strong>
                 <span>Cập nhật liên tục từ các NXB uy tín</span>
               </div>
             </div>
@@ -73,6 +75,7 @@
             </div>
           </div>
 
+          <!-- Feature Pills for Staff -->
           <div class="feature-pills" v-else>
             <div class="feature-item">
               <div class="feature-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
@@ -86,23 +89,24 @@
               <div class="feature-icon"><i class="fas fa-tasks" aria-hidden="true"></i></div>
               <div class="feature-text">
                 <strong>Duyệt mượn & Trả sách</strong>
-                <span>An toàn với Transaction và Row Locking</span>
+                <span>Quy trình xử lý phiếu mượn chuẩn hóa</span>
               </div>
             </div>
 
             <div class="feature-item">
               <div class="feature-icon"><i class="fas fa-database" aria-hidden="true"></i></div>
               <div class="feature-text">
-                <strong>Toàn vẹn CSDL</strong>
-                <span>Kiểm soát khóa ngoại, ngăn chặn xóa lỗi 409</span>
+                <strong>Toàn vẹn CSDL MongoDB</strong>
+                <span>Liên kết chặt chẽ danh mục, tác giả & NXB</span>
               </div>
             </div>
           </div>
 
+          <!-- Showcase Footer Badge -->
           <div class="showcase-footer">
             <div class="footer-badge">
-              <i class="fas fa-check-circle text-success me-2" aria-hidden="true"></i>
-              {{ isStaff ? 'Cổng quản trị nội bộ chính thức' : 'Hệ thống vận hành chính thức CT467' }}
+              <span class="status-dot"></span>
+              {{ isStaff ? 'Cổng quản trị nội bộ chính thức' : 'Cổng dịch vụ sinh viên trực tuyến 24/7' }}
             </div>
           </div>
         </div>
@@ -113,14 +117,13 @@
         <div class="form-panel-header">
           <div class="mobile-brand d-lg-none mb-3">
             <i :class="isStaff ? 'fas fa-user-shield me-2 text-primary' : 'fas fa-book-reader me-2 text-primary'" aria-hidden="true"></i>
-            <strong>{{ isStaff ? 'CÁN BỘ THƯ VIỆN' : 'THƯ VIỆN CTU' }}</strong>
+            <strong>{{ isStaff ? 'CÁN BỘ THƯ VIỆN' : 'THƯ VIỆN SÁCH ONLINE' }}</strong>
           </div>
           <h1 class="form-title">{{ isStaff ? 'Đăng nhập Quản trị' : 'Đăng nhập Độc giả' }}</h1>
           <p class="form-subtitle">
             {{ isStaff ? 'Cổng đăng nhập dành riêng cho Cán bộ thư viện & Quản trị hệ thống.' : 'Chào mừng bạn trở lại! Vui lòng đăng nhập để tiếp tục.' }}
           </p>
         </div>
-
 
         <!-- Error Alert -->
         <div
@@ -242,36 +245,54 @@
             aria-label="Xác nhận đăng nhập"
           >
             <span v-if="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-            <span v-if="!loading"><i class="fas fa-sign-in-alt me-2" aria-hidden="true"></i></span>
+            <span v-if="!loading"><i class="fas fa-arrow-right me-2" aria-hidden="true"></i></span>
             {{ loading ? 'Đang xác thực...' : (isStaff ? 'Đăng nhập Quản trị viên' : 'Đăng nhập Độc giả') }}
           </button>
+
+          <!-- Google Auth Divider & Button (Only for Reader Portal) -->
+          <template v-if="!isStaff">
+            <div class="auth-divider">
+              <span>hoặc đăng nhập nhanh bằng</span>
+            </div>
+
+            <button
+              type="button"
+              class="btn-google-auth"
+              @click="showGoogleModal = true"
+              :disabled="loading"
+            >
+              <svg class="google-svg-icon" viewBox="0 0 24 24" width="18" height="18">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+              </svg>
+              <span>Đăng nhập với Google</span>
+            </button>
+          </template>
         </form>
 
-        <!-- Footer / Register Link -->
+        <!-- Footer / Register Link (User requested to remove Cổng quản trị viên line) -->
         <div class="form-panel-footer">
           <template v-if="!isStaff">
-            <p class="register-hint mb-2">
+            <p class="register-hint">
               Chưa có tài khoản độc giả?
               <router-link to="/register" class="link-register">
                 Đăng ký ngay <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
               </router-link>
             </p>
-            <div class="text-center mt-2">
-              <a href="http://localhost:5181" class="text-muted small text-decoration-none" title="Mở Cổng Quản trị tại cổng 5181">
-                <i class="fas fa-user-shield me-1"></i> Cổng Quản trị viên (Port 5181) ➔
-              </a>
-            </div>
           </template>
           <template v-else>
-            <div class="text-center">
-              <a href="http://localhost:5180" class="link-register" title="Mở Cổng Độc giả tại cổng 5180">
-                <i class="fas fa-arrow-left me-1"></i> Mở Cổng Dịch vụ Độc giả (Port 5180)
-              </a>
-            </div>
+            <p class="register-hint text-muted small">
+              Khu vực đăng nhập nội bộ dành riêng cho Cán bộ & Quản trị viên hệ thống
+            </p>
           </template>
         </div>
       </div>
     </div>
+
+    <!-- Google OAuth Authorization Modal -->
+    <GoogleAuthModal :show="showGoogleModal" initialMode="login" @close="showGoogleModal = false" />
   </div>
 </template>
 
@@ -280,11 +301,12 @@ import { ref, computed } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
+import GoogleAuthModal from '@/components/auth/GoogleAuthModal.vue';
 import { showError } from '@/utils/notifications';
 
 export default {
   name: 'LoginForm',
-  components: { LoadingSpinner },
+  components: { LoadingSpinner, GoogleAuthModal },
   props: {
     portalType: {
       type: String,
@@ -295,6 +317,7 @@ export default {
     const store = useStore();
     const router = useRouter();
     const route = useRoute();
+    const showGoogleModal = ref(false);
 
     const isPort5181 = typeof window !== 'undefined' && window.location.port === '5181';
 
@@ -315,11 +338,10 @@ export default {
     const loading = computed(() => store.state.auth.loading);
     const error = computed(() => store.state.auth.error);
 
-    const switchUserType = (type) => {
+    const switchUserType = () => {
       errors.value = {};
       clearError();
     };
-
 
     const validateField = (field) => {
       const newErrors = { ...errors.value };
@@ -335,7 +357,7 @@ export default {
       if (field === 'email' && userType.value === 'reader') {
         if (!credentials.value.email?.trim()) {
           newErrors.email = 'Email là bắt buộc';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(credentials.value.email)) {
+        } else if (!/^[^\s@]+@[^\s@]+$/.test(credentials.value.email)) {
           newErrors.email = 'Email không đúng định dạng';
         } else {
           delete newErrors.email;
@@ -365,7 +387,7 @@ export default {
       if (userType.value === 'reader') {
         if (!credentials.value.email?.trim()) {
           newErrors.email = 'Email là bắt buộc';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(credentials.value.email)) {
+        } else if (!/^[^\s@]+@[^\s@]+$/.test(credentials.value.email)) {
           newErrors.email = 'Email không đúng định dạng';
         }
       }
@@ -425,6 +447,7 @@ export default {
       errors,
       loginAttempts,
       showPassword,
+      showGoogleModal,
       switchUserType,
       togglePasswordVisibility,
       handleSubmit,
@@ -436,21 +459,20 @@ export default {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* ── Container & Atmosphere ──────────────────────────────── */
 .login-page {
-  --c-primary:        #2563eb;
-  --c-primary-light:  #3b82f6;
-  --c-primary-dark:   #1d4ed8;
-  --c-accent:         #6366f1;
-  --c-bg-dark:        #090d16;
+  --c-primary:        #1e6b53;
+  --c-primary-light:  #2a8f70;
+  --c-primary-dark:   #134e3f;
+  --c-accent:         #d58e56;
+  --c-bg-light:       #fcfbf7;
   --c-surface:        #ffffff;
-  --c-border:         #e2e8f0;
-  --c-text-main:      #0f172a;
-  --c-text-muted:     #64748b;
-  --font-display:     'Playfair Display', Georgia, serif;
-  --font-body:        'Outfit', system-ui, -apple-system, sans-serif;
+  --c-border:         #d5ded9;
+  --c-text-main:      #123328;
+  --c-text-muted:     #61776d;
+  --font-body:        'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --trans:            0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
   font-family: var(--font-body);
@@ -460,26 +482,29 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem 1rem;
-  background: radial-gradient(circle at 10% 20%, #172554 0%, #090d16 65%, #030712 100%);
+  padding: 2rem 1rem;
+  background: 
+    radial-gradient(circle at 90% 10%, rgba(30, 107, 83, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(213, 142, 86, 0.06) 0%, transparent 45%),
+    linear-gradient(180deg, #fcfbf7 0%, #f4f2e9 100%);
   overflow-x: hidden;
   box-sizing: border-box;
   z-index: 1;
 }
 
-/* Ambient Glow Orbs */
+/* Ambient Subtle Glow Orbs */
 .glow-orb {
   position: absolute;
   border-radius: 50%;
   filter: blur(100px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 .glow-orb--1 {
   width: 480px;
   height: 480px;
-  background: radial-gradient(circle, #2563eb, transparent 70%);
+  background: radial-gradient(circle, rgba(30, 107, 83, 0.15), transparent 70%);
   top: -100px;
   left: -80px;
   animation: orbFloat 10s ease-in-out infinite alternate;
@@ -487,49 +512,41 @@ export default {
 .glow-orb--2 {
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, #7c3aed, transparent 70%);
+  background: radial-gradient(circle, rgba(213, 142, 86, 0.12), transparent 70%);
   bottom: -60px;
   right: -60px;
   animation: orbFloat 12s ease-in-out infinite alternate-reverse;
 }
-.glow-orb--3 {
-  width: 320px;
-  height: 320px;
-  background: radial-gradient(circle, #0ea5e9, transparent 70%);
-  top: 40%;
-  right: 25%;
-  opacity: 0.35;
-}
 
 @keyframes orbFloat {
   0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(40px, 30px) scale(1.1); }
+  100% { transform: translate(30px, 25px) scale(1.08); }
 }
 
 /* Back to Home Button */
 .btn-back-home {
   position: absolute;
-  top: 1.25rem;
-  left: 1.5rem;
+  top: 1.5rem;
+  left: 1.8rem;
   z-index: 20;
   display: inline-flex;
   align-items: center;
-  padding: 0.55rem 1.05rem;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(12px);
+  padding: 0.55rem 1.15rem;
+  background: #ffffff;
+  border: 1px solid rgba(30, 107, 83, 0.22);
   border-radius: 999px;
-  color: #e2e8f0;
+  color: var(--c-primary);
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
+  box-shadow: 0 4px 14px rgba(20, 73, 57, 0.08);
   transition: all var(--trans);
 }
 .btn-back-home:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: #f0f7f4;
+  color: var(--c-primary-dark);
   transform: translateX(-3px);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--c-primary);
 }
 
 /* ── Main Auth Card ──────────────────────────────────────── */
@@ -538,35 +555,37 @@ export default {
   z-index: 10;
   display: flex;
   width: 100%;
-  max-width: 1040px;
-  min-height: 580px;
+  max-width: 1000px;
+  min-height: 570px;
   background: var(--c-surface);
-  border-radius: 28px;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px -10px rgba(18, 64, 50, 0.16), 0 0 0 1px rgba(30, 107, 83, 0.08);
   overflow: hidden;
 }
 
 /* ── Left Panel: Hero Showcase ───────────────────────────── */
 .auth-showcase {
   flex: 1.05;
-  background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 60%, #172554 100%);
+  background: linear-gradient(145deg, #134e3f 0%, #0d352b 100%);
   color: #ffffff;
   padding: 3rem 2.5rem;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
 .auth-showcase::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.6;
+  bottom: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.22) 0%, transparent 70%);
+  filter: blur(24px);
   pointer-events: none;
 }
 
@@ -582,36 +601,36 @@ export default {
 .brand-badge {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 12px;
 }
 .brand-icon {
-  width: 46px;
-  height: 46px;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+  font-size: 1.25rem;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .brand-info {
   display: flex;
   flex-direction: column;
 }
 .brand-sub {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: #93c5fd;
-  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #a4cebe;
+  font-weight: 700;
 }
 .brand-name {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   color: #ffffff;
 }
 
@@ -619,22 +638,19 @@ export default {
   margin: 1.8rem 0;
 }
 .showcase-title {
-  font-family: var(--font-display);
-  font-size: 2.1rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 1.95rem;
+  font-weight: 800;
+  line-height: 1.3;
   color: #ffffff;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.8rem;
 }
 .text-gradient {
-  background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #5eead4;
 }
 .showcase-desc {
-  color: #cbd5e1;
+  color: #c0ded3;
   font-size: 0.92rem;
-  line-height: 1.55;
+  line-height: 1.6;
   margin: 0;
 }
 
@@ -649,22 +665,22 @@ export default {
   align-items: center;
   gap: 0.85rem;
   padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
   backdrop-filter: blur(8px);
   transition: all var(--trans);
 }
 .feature-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   transform: translateX(4px);
 }
 .feature-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -677,11 +693,12 @@ export default {
 }
 .feature-text strong {
   font-size: 0.88rem;
-  color: #f8fafc;
+  color: #ffffff;
+  font-weight: 700;
 }
 .feature-text span {
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: #9dc7b7;
 }
 
 .showcase-footer {
@@ -690,74 +707,43 @@ export default {
 .footer-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.8rem;
-  color: #94a3b8;
-  padding: 0.35rem 0.75rem;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #a4cebe;
+  font-weight: 600;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
 }
 
 /* ── Right Panel: Form Area ──────────────────────────────── */
 .auth-form-panel {
-  flex: 1.25;
+  flex: 1.15;
   background: var(--c-surface);
-  padding: 2.75rem 2.75rem;
+  padding: 2.8rem 2.8rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
 }
 
 .form-panel-header {
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.6rem;
 }
 .form-title {
-  font-family: var(--font-display);
-  font-size: 2.1rem;
-  font-weight: 700;
+  font-size: 1.85rem;
+  font-weight: 800;
   color: var(--c-text-main);
   margin: 0 0 0.35rem;
 }
 .form-subtitle {
   color: var(--c-text-muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   margin: 0;
 }
-
-/* ── Role Switcher (Pill Control) ────────────────────────── */
-.role-switcher {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
-  background: #f1f5f9;
-  padding: 0.35rem;
-  border-radius: 14px;
-  margin-bottom: 1.4rem;
-  border: 1px solid var(--c-border);
-}
-.role-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.75rem 1rem;
-  border-radius: 11px;
-  border: none;
-  background: transparent;
-  color: #64748b;
-  font-family: var(--font-body);
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--trans);
-}
-.role-btn:hover:not(.active) {
-  color: var(--c-text-main);
-}
-.role-btn.active {
-  background: #ffffff;
-  color: var(--c-primary);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
 
 /* ── Error Alert ─────────────────────────────────────────── */
 .auth-alert {
@@ -798,9 +784,9 @@ export default {
 
 /* ── Form Inputs ─────────────────────────────────────────── */
 .form-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1e3a2f;
   margin-bottom: 0.4rem;
 }
 
@@ -810,15 +796,15 @@ export default {
   align-items: center;
   border: 1.5px solid var(--c-border);
   border-radius: 12px;
-  background: #ffffff;
+  background: #fdfdfd;
   transition: all var(--trans);
 }
 .input-wrapper:hover {
-  border-color: #cbd5e1;
+  border-color: #b5c7be;
 }
 .input-wrapper:focus-within {
   border-color: var(--c-primary);
-  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+  box-shadow: 0 0 0 3.5px rgba(30, 107, 83, 0.12);
 }
 .input-wrapper.has-error {
   border-color: #ef4444;
@@ -828,8 +814,8 @@ export default {
 .input-icon {
   position: absolute;
   left: 1.1rem;
-  color: #94a3b8;
-  font-size: 1rem;
+  color: #7b9489;
+  font-size: 0.95rem;
   pointer-events: none;
   transition: color var(--trans);
 }
@@ -839,17 +825,17 @@ export default {
 
 .form-control-custom {
   width: 100%;
-  padding: 0.82rem 1.1rem 0.82rem 2.85rem;
+  padding: 0.78rem 1.1rem 0.78rem 2.85rem;
   border: none;
   background: transparent;
   outline: none;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   color: var(--c-text-main);
 }
 .form-control-custom::placeholder {
   color: #94a3b8;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 
 .btn-toggle-pw {
@@ -857,14 +843,14 @@ export default {
   right: 0.9rem;
   background: none;
   border: none;
-  color: #94a3b8;
+  color: #7b9489;
   cursor: pointer;
   padding: 0.4rem;
   font-size: 0.95rem;
   transition: color var(--trans);
 }
 .btn-toggle-pw:hover {
-  color: var(--c-text-main);
+  color: var(--c-primary);
 }
 
 .field-error {
@@ -879,7 +865,7 @@ export default {
   font-size: 0.84rem;
   color: var(--c-primary);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
   transition: color var(--trans);
 }
 .link-forgot-pw:hover {
@@ -890,25 +876,24 @@ export default {
 /* ── Submit Button ───────────────────────────────────────── */
 .btn-submit-login {
   width: 100%;
-  padding: 0.9rem;
+  padding: 0.85rem;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #1fa57a 0%, #1e6b53 100%);
   color: #ffffff;
   font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.98rem;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 6px 18px rgba(31, 165, 122, 0.35);
   transition: all var(--trans);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .btn-submit-login:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.38);
   transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(20, 73, 57, 0.4);
 }
 .btn-submit-login:active:not(:disabled) {
   transform: translateY(0);
@@ -923,7 +908,7 @@ export default {
   margin-top: 2rem;
   text-align: center;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--c-border);
+  border-top: 1px solid #eef2ef;
 }
 .register-hint {
   font-size: 0.92rem;
@@ -932,7 +917,7 @@ export default {
 }
 .link-register {
   color: var(--c-primary);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -943,6 +928,60 @@ export default {
   color: var(--c-primary-dark);
   text-decoration: underline;
   transform: translateX(2px);
+}
+
+/* ── Google Auth Divider & Button ────────────────────────── */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.1rem 0 0.85rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #eef2ef;
+}
+.auth-divider span {
+  padding: 0 0.8rem;
+  font-size: 0.78rem;
+  color: var(--c-text-muted);
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.btn-google-auth {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--c-border);
+  background: #ffffff;
+  color: var(--c-text-main);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  transition: all var(--trans);
+}
+.btn-google-auth:hover:not(:disabled) {
+  background: #f8faf9;
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 107, 83, 0.1);
+}
+.btn-google-auth:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.google-svg-icon {
+  flex-shrink: 0;
 }
 
 /* ── Focus Visible ───────────────────────────────────────── */
@@ -957,14 +996,14 @@ a:focus-visible {
 @media (max-width: 960px) {
   .auth-card {
     flex-direction: column;
-    max-width: 520px;
-    border-radius: 24px;
+    max-width: 500px;
+    border-radius: 20px;
   }
   .auth-showcase {
     display: none;
   }
   .auth-form-panel {
-    padding: 2.5rem 2rem;
+    padding: 2.4rem 1.8rem;
   }
   .btn-back-home {
     top: 1rem;
@@ -980,11 +1019,7 @@ a:focus-visible {
     padding: 2rem 1.25rem;
   }
   .form-title {
-    font-size: 1.75rem;
-  }
-  .role-btn {
-    font-size: 0.85rem;
-    padding: 0.65rem 0.5rem;
+    font-size: 1.6rem;
   }
 }
 </style>

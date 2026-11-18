@@ -192,6 +192,90 @@ const checkReaderStatus = async (req, res) => {
   }
 };
 
+// Đăng nhập / Đăng ký ủy quyền Google OAuth 2.0
+const loginWithGoogle = async (req, res) => {
+  try {
+    const { token: googleToken, profile } = req.body;
+    let email = profile?.email;
+    let name = profile?.name;
+    let googleId = profile?.sub || profile?.id;
+    let avatar = profile?.picture || profile?.avatar;
+
+    // Nếu gửi token dạng ID Token JWT từ Google Identity Services
+    if (googleToken && !email) {
+      try {
+        const parts = googleToken.split('.');
+        if (parts.length === 3) {
+          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          email = payload.email;
+          name = payload.name;
+          googleId = payload.sub;
+          avatar = payload.picture;
+        }
+      } catch (err) {
+        // Fallback qua error check bên dưới
+      }
+    }
+
+    if (!email) {
+      return res.status(400).json({ error: 'Không thể xác thực thông tin tài khoản Google (thiếu email)' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    let docgia = await DocGia.findOne({
+      $or: [
+        { email: cleanEmail },
+        ...(googleId ? [{ googleId }] : [])
+      ]
+    });
+
+    if (!docgia) {
+      // Đăng ký ủy quyền mới (Tự động cấp tài khoản độc giả từ Google)
+      const lastReader = await DocGia.findOne().sort({ maDocGia: -1 });
+      const maDocGia = (lastReader?.maDocGia || 0) + 1;
+      const crypto = require('crypto');
+      const randomPassword = crypto.randomBytes(24).toString('hex');
+      const hashedPassword = await bcrypt.hash(randomPassword, 8);
+
+      docgia = await DocGia.create({
+        maDocGia,
+        fullName: (name || cleanEmail.split('@')[0]).trim(),
+        ngaySinh: new Date('2000-01-01'),
+        phai: 'Nam',
+        diaChi: 'Đăng ký ủy quyền qua Google',
+        dienThoai: '0900000000',
+        email: cleanEmail,
+        password: hashedPassword,
+        googleId: googleId || null,
+        avatar: avatar || null
+      });
+    } else {
+      // Đã tồn tại: cập nhật googleId và avatar nếu chưa có
+      let shouldSave = false;
+      if (googleId && !docgia.googleId) {
+        docgia.googleId = googleId;
+        shouldSave = true;
+      }
+      if (avatar && !docgia.avatar) {
+        docgia.avatar = avatar;
+        shouldSave = true;
+      }
+      if (shouldSave) {
+        await docgia.save();
+      }
+    }
+
+    const token = generateToken(docgia, 'reader');
+    res.json({
+      message: 'Ủy quyền đăng nhập Google thành công',
+      docgia: readerResponse(docgia),
+      token
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message || 'Lỗi ủy quyền tài khoản Google' });
+  }
+};
+
 module.exports = {
   loginStaff,
   loginReader,
@@ -199,4 +283,5 @@ module.exports = {
   requestPasswordReset,
   confirmPasswordReset,
   checkReaderStatus,
+  loginWithGoogle,
 };

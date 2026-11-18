@@ -1,4 +1,5 @@
 const MAX_BORROW_COPIES = 5;
+const DAILY_OVERDUE_FINE = 2000; // 2.000 VNĐ / ngày / quyển
 const OUTSTANDING_BORROW_STATUSES = ['Chờ duyệt', 'Đang mượn'];
 
 const sumCopyQuantity = (details) => details.reduce(
@@ -24,6 +25,7 @@ const getLoanDisplayStatus = (loan) => (
 
 module.exports = {
   MAX_BORROW_COPIES,
+  DAILY_OVERDUE_FINE,
   OUTSTANDING_BORROW_STATUSES,
   sumCopyQuantity,
   exceedsBorrowLimit,

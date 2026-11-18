@@ -25,7 +25,7 @@
 
           <div class="borrow-drawer__body">
             <p class="borrow-drawer__note">
-              <i class="fas fa-info-circle me-1 text-primary" aria-hidden="true"></i>
+              <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
               Sau khi gửi, yêu cầu sẽ ở trạng thái <strong>Chờ duyệt</strong> và cần chờ quản lý xác nhận.
             </p>
 
@@ -33,7 +33,7 @@
             <div class="cart-limit-box" :class="{ 'cart-limit-box--warning': isOverLimit }">
               <div class="d-flex align-items-center justify-content-between mb-1">
                 <span class="limit-label">
-                  <i class="fas" :class="isOverLimit ? 'fa-exclamation-triangle text-danger' : 'fa-clipboard-check text-primary'" aria-hidden="true"></i>
+                  <i class="fas" :class="isOverLimit ? 'fa-exclamation-triangle text-danger' : 'fa-clipboard-check'" aria-hidden="true"></i>
                   Hạn mức mượn sách
                 </span>
                 <span class="limit-badge" :class="isOverLimit ? 'limit-badge--danger' : 'limit-badge--normal'">
@@ -52,14 +52,14 @@
             <!-- Chọn ngày nhận và ngày hẹn trả sách -->
             <div class="cart-dates-box" v-if="borrowCart.length">
               <div class="cart-dates-header">
-                <i class="fas fa-calendar-alt text-primary me-2" aria-hidden="true"></i>
+                <i class="fas fa-calendar-alt me-2" aria-hidden="true"></i>
                 <span class="cart-dates-title">Lịch trình nhận & trả sách</span>
               </div>
 
               <div class="cart-dates-grid">
                 <div class="date-field">
                   <label class="date-label" for="borrow-date-input">
-                    <i class="fas fa-calendar-check text-success me-1"></i>Ngày nhận sách
+                    <i class="fas fa-calendar-check me-1"></i>Ngày nhận sách
                   </label>
                   <input
                     type="date"
@@ -73,7 +73,7 @@
                 </div>
                 <div class="date-field">
                   <label class="date-label" for="return-date-input">
-                    <i class="fas fa-calendar-day text-danger me-1"></i>Ngày hẹn trả
+                    <i class="fas fa-calendar-day me-1"></i>Ngày hẹn trả
                   </label>
                   <input
                     type="date"
@@ -152,7 +152,6 @@
                 >
                   <i class="fas fa-trash-alt" aria-hidden="true"></i>
                 </button>
-
               </li>
             </ul>
 
@@ -163,9 +162,9 @@
           </div>
 
           <div class="borrow-drawer__footer">
-            <button class="btn-outline-secondary-custom" @click="closeConfirmModal">Đóng</button>
+            <button class="btn-outline-custom" @click="closeConfirmModal">Đóng</button>
             <button
-              class="btn-primary-custom"
+              class="btn-emerald-custom"
               @click="handleConfirmBorrow"
               :disabled="loading || !isValidCart || !borrowCart.length || isOverLimit || !!dateError"
             >
@@ -219,8 +218,8 @@
 
               <div class="book-detail-actions mt-4">
                 <button
-                  class="btn-primary-custom w-100"
-                  style="padding: 0.8rem; font-size: 1rem;"
+                  class="btn-emerald-custom w-100"
+                  style="padding: 0.85rem; font-size: 0.95rem;"
                   @click="addToBorrowCart(selectedBook); selectedBook = null"
                   :disabled="selectedBook.soLuongHienCo === 0 || loading || isBookInCart(selectedBook)"
                 >
@@ -234,25 +233,17 @@
       </div>
     </transition>
 
-    <!-- Page Header -->
+    <!-- Page Header (Concept 1: Modern Header + Floating Gradient Cart Pill) -->
     <div class="book-list-header">
       <div class="book-list-header__left">
-        <h2 class="book-list-header__title">Danh sách sách</h2>
-        <p class="book-list-header__sub">Khám phá kho sách phong phú của thư viện</p>
+        <h1 class="book-list-header__title">Danh sách sách</h1>
+        <p class="book-list-header__sub">Khám phá kho sách phong phú, tra cứu theo thể loại và chọn sách vào giỏ mượn</p>
       </div>
       <div class="book-list-header__right">
-        <button
-          class="cart-badge-btn"
-          :class="{ 'cart-badge-btn--active': borrowCart.length > 0 }"
-          @click="borrowCart.length && showBorrowCart()"
-          :disabled="!borrowCart.length || loading"
-          id="open-cart-btn"
-          aria-label="Mở giỏ mượn sách"
-        >
-          <i class="fas fa-shopping-basket me-2" aria-hidden="true"></i>
-          <span v-if="borrowCart.length">Giỏ mượn ({{ totalCartQty }})</span>
-          <span v-else>Giỏ mượn trống</span>
-        </button>
+        <div class="header-count-pill">
+          <i class="fas fa-book" aria-hidden="true"></i>
+          <span>Tổng số: <strong>{{ allBooks.length }}</strong> đầu sách</span>
+        </div>
       </div>
     </div>
 
@@ -268,58 +259,67 @@
       </div>
     </div>
 
-    <!-- Filters & Search Bar -->
-    <div class="search-row">
-      <div class="search-filters">
-        <div class="search-wrap flex-grow-1">
+    <!-- CONCEPT 1 FILTER CARD: 5-column Toolbar + Quick Category Pills -->
+    <div class="filter-card">
+      <div class="filter-row-top">
+        <!-- 1. Search Box -->
+        <div class="search-input-wrap">
           <label for="book-search-input" class="visually-hidden">Tìm kiếm sách</label>
-          <i class="fas fa-search search-icon" aria-hidden="true"></i>
+          <i class="fas fa-search" aria-hidden="true"></i>
           <input
             type="text"
-            class="search-input"
+            class="search-input-field"
             v-model="searchTerm"
             placeholder="Tìm theo tên sách, tác giả, NXB..."
             id="book-search-input"
             aria-label="Tìm theo tên sách, tác giả, nhà xuất bản"
           />
-          <button v-if="searchTerm" class="search-clear" @click="searchTerm = ''" aria-label="Xóa nội dung tìm kiếm">
+          <button v-if="searchTerm" class="search-clear-btn" @click="searchTerm = ''" aria-label="Xóa tìm kiếm">
             <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="category-filter-wrap">
+
+        <!-- 2. Category Select -->
+        <div class="filter-select-wrap">
           <label for="book-filter-category" class="visually-hidden">Lọc theo thể loại</label>
-          <i class="fas fa-filter category-icon" aria-hidden="true"></i>
-          <select id="book-filter-category" class="category-select" v-model="selectedCategory" aria-label="Lọc theo thể loại">
+          <i class="fas fa-tags" aria-hidden="true"></i>
+          <select id="book-filter-category" class="filter-select" v-model="selectedCategory" aria-label="Lọc theo thể loại">
             <option value="">Tất cả thể loại</option>
             <option v-for="cat in categories" :key="cat.maTheLoai" :value="cat.maTheLoai">
               {{ cat.tenTheLoai }}
             </option>
           </select>
         </div>
-        <div class="category-filter-wrap">
+
+        <!-- 3. Author Select -->
+        <div class="filter-select-wrap">
           <label for="book-filter-author" class="visually-hidden">Lọc theo tác giả</label>
-          <i class="fas fa-user category-icon" aria-hidden="true"></i>
-          <select id="book-filter-author" class="category-select" v-model="selectedAuthor" aria-label="Lọc theo tác giả">
+          <i class="fas fa-user-edit" aria-hidden="true"></i>
+          <select id="book-filter-author" class="filter-select" v-model="selectedAuthor" aria-label="Lọc theo tác giả">
             <option value="">Tất cả tác giả</option>
             <option v-for="author in authors" :key="author.maTacGia" :value="author.maTacGia">
               {{ author.tenTacGia }}
             </option>
           </select>
         </div>
-        <div class="category-filter-wrap">
+
+        <!-- 4. Publisher Select -->
+        <div class="filter-select-wrap">
           <label for="book-filter-publisher" class="visually-hidden">Lọc theo nhà xuất bản</label>
-          <i class="fas fa-building category-icon" aria-hidden="true"></i>
-          <select id="book-filter-publisher" class="category-select" v-model="selectedPublisher" aria-label="Lọc theo nhà xuất bản">
+          <i class="fas fa-building" aria-hidden="true"></i>
+          <select id="book-filter-publisher" class="filter-select" v-model="selectedPublisher" aria-label="Lọc theo nhà xuất bản">
             <option value="">Tất cả NXB</option>
             <option v-for="pub in publishers" :key="pub.maNXB" :value="pub.maNXB">
               {{ pub.tenNXB }}
             </option>
           </select>
         </div>
-        <div class="category-filter-wrap">
+
+        <!-- 5. Sort Select -->
+        <div class="filter-select-wrap">
           <label for="book-filter-sort" class="visually-hidden">Sắp xếp danh sách sách</label>
-          <i class="fas fa-sort category-icon" aria-hidden="true"></i>
-          <select id="book-filter-sort" class="category-select" v-model="sortOption" aria-label="Sắp xếp danh sách sách">
+          <i class="fas fa-sort-amount-down" aria-hidden="true"></i>
+          <select id="book-filter-sort" class="filter-select" v-model="sortOption" aria-label="Sắp xếp danh sách sách">
             <option value="name_asc">Tên A-Z</option>
             <option value="name_desc">Tên Z-A</option>
             <option value="newest">Mới nhất</option>
@@ -328,115 +328,162 @@
           </select>
         </div>
       </div>
+
+      <!-- Quick Category Tag Pills Row -->
+      <div class="filter-tags-row">
+        <span class="tag-label">Thể loại nhanh:</span>
+        <button
+          type="button"
+          class="pill-tag"
+          :class="{ active: !selectedCategory }"
+          @click="selectedCategory = ''"
+        >
+          Tất cả ({{ allBooks.length }})
+        </button>
+        <button
+          type="button"
+          v-for="cat in categories"
+          :key="cat.maTheLoai"
+          class="pill-tag"
+          :class="{ active: selectedCategory === cat.maTheLoai }"
+          @click="selectCategoryPill(cat.maTheLoai)"
+        >
+          {{ cat.tenTheLoai }} ({{ getCategoryCount(cat.maTheLoai) }})
+        </button>
+      </div>
     </div>
 
     <!-- Empty Search Result -->
     <div v-if="!books.length && !loading" class="empty-state">
       <i class="fas fa-book-open fa-3x mb-3 opacity-30" aria-hidden="true"></i>
-      <h5>Không tìm thấy sách</h5>
+      <h5>Không tìm thấy sách phù hợp</h5>
       <p class="text-muted">Thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc.</p>
-      <button v-if="searchTerm || selectedCategory || selectedAuthor || selectedPublisher" class="btn-outline-secondary-custom mt-2" @click="clearFilters">Xóa bộ lọc</button>
+      <button v-if="searchTerm || selectedCategory || selectedAuthor || selectedPublisher" class="btn-outline-custom mt-2" @click="clearFilters">Xóa bộ lọc</button>
     </div>
 
-    <!-- Book Grid -->
-    <div v-else class="book-grid">
+    <!-- CONCEPT 1 BOOK GRID: 6-column Responsive Grid & Modern Card System -->
+    <div v-else class="books-grid">
       <div
         v-for="book in books"
         :key="`${book.maSach}:${book.maTacGia}:${book.maTheLoai}`"
         class="book-card"
         :class="{ 'book-card--out': book.soLuongHienCo === 0 }"
       >
-        <!-- Cover -->
-        <div class="book-card__cover-wrap" @click="selectedBook = book" title="Nhấn để xem chi tiết">
+        <!-- Cover Wrap with Stock Badge & Quick Zoom -->
+        <div class="book-cover-wrap" @click="selectedBook = book" title="Nhấn để xem chi tiết">
+          <!-- Stock Badge (Concept 1 style) -->
+          <span class="stock-badge" :class="book.soLuongHienCo > 0 ? 'stock-badge--ok' : 'stock-badge--out'">
+            <i class="fas" :class="book.soLuongHienCo > 0 ? 'fa-check-circle' : 'fa-times-circle'"></i>
+            {{ book.soLuongHienCo > 0 ? `${book.soLuongHienCo} quyển` : 'Hết sách' }}
+          </span>
+
           <img
             :src="getImageUrl(book.imagePath)"
             :alt="book.tenSach"
-            class="book-card__cover"
+            class="book-cover-img"
             @error="onImgError"
           />
-          <div class="book-card__overlay">
-            <span class="stock-badge" :class="book.soLuongHienCo > 0 ? 'stock-badge--ok' : 'stock-badge--out'">
-              <i class="fas" :class="book.soLuongHienCo > 0 ? 'fa-check-circle' : 'fa-times-circle'"></i>
-              {{ book.soLuongHienCo > 0 ? `${book.soLuongHienCo} quyển` : 'Hết sách' }}
-            </span>
-          </div>
+
           <div class="book-card__hover-view">
-            <span>Xem chi tiết</span>
+            <span><i class="fas fa-eye me-1"></i>Chi tiết</span>
           </div>
         </div>
 
-        <!-- Body -->
-        <div class="book-card__body">
-          <!-- Category tag -->
-          <span class="category-tag">{{ book.TheLoai?.tenTheLoai || 'Khác' }}</span>
+        <!-- Body Details -->
+        <div class="book-card-body">
+          <div class="book-card-content">
+            <!-- Category Tag Pill -->
+            <span class="category-tag">{{ book.TheLoai?.tenTheLoai || 'Khác' }}</span>
 
-          <h6 class="book-card__title" :title="book.tenSach" @click="selectedBook = book">{{ book.tenSach }}</h6>
+            <!-- Title (2 lines clamp) -->
+            <h2 class="book-title" :title="book.tenSach" @click="selectedBook = book">{{ book.tenSach }}</h2>
 
-          <p class="book-card__author">
-            <i class="fas fa-pen-nib me-1"></i>
-            {{ book.TacGia?.tenTacGia || 'Tác giả không rõ' }}
-          </p>
+            <!-- Author -->
+            <div class="book-author">
+              <i class="fas fa-pen-nib"></i>
+              <span>{{ book.TacGia?.tenTacGia || 'Tác giả không rõ' }}</span>
+            </div>
 
-          <div class="book-card__meta">
-            <span class="meta-item" :title="book.NhaXuatBan?.tenNXB">
-              <i class="fas fa-building me-1 text-muted"></i>{{ book.NhaXuatBan?.tenNXB || '—' }}
-            </span>
-            <span class="meta-item">
-              <i class="fas fa-calendar me-1 text-muted"></i>{{ book.namXuatBan }}
-            </span>
+            <!-- Metadata Row (Publisher + Year) -->
+            <div class="book-meta-row">
+              <span class="book-meta-item" :title="book.NhaXuatBan?.tenNXB">
+                <i class="fas fa-building"></i>{{ book.NhaXuatBan?.tenNXB || '—' }}
+              </span>
+              <span class="book-meta-item">
+                <i class="fas fa-calendar-alt"></i>Năm {{ book.namXuatBan || '—' }}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <!-- Footer -->
-        <div class="book-card__footer">
-          <button
-            class="btn-add-to-cart"
-            :class="{
-              'btn-add-to-cart--added': isBookInCart(book),
-              'btn-add-to-cart--out': book.soLuongHienCo === 0,
-            }"
-            @click="addToBorrowCart(book)"
-            :disabled="book.soLuongHienCo === 0 || loading || isBookInCart(book)"
-            :id="`add-cart-${book.maSach}`"
-          >
-            <i
-              class="fas me-2"
-              :class="isBookInCart(book) ? 'fa-check' : book.soLuongHienCo === 0 ? 'fa-ban' : 'fa-plus'"
-            ></i>
-            {{ isBookInCart(book) ? 'Đã thêm' : book.soLuongHienCo === 0 ? 'Hết sách' : 'Thêm vào giỏ' }}
-          </button>
+          <!-- Action Button: Add to Cart / Added / Out of Stock -->
+          <div class="book-card-action">
+            <button
+              class="btn-add-cart"
+              :class="{
+                'btn-add-cart--added': isBookInCart(book),
+                'btn-add-cart--out': book.soLuongHienCo === 0,
+                'btn-add-cart--normal': !isBookInCart(book) && book.soLuongHienCo > 0
+              }"
+              @click="addToBorrowCart(book)"
+              :disabled="book.soLuongHienCo === 0 || loading || isBookInCart(book)"
+              :id="`add-cart-${book.maSach}`"
+            >
+              <i
+                class="fas"
+                :class="isBookInCart(book) ? 'fa-check' : book.soLuongHienCo === 0 ? 'fa-ban' : 'fa-plus'"
+              ></i>
+              <span>{{ isBookInCart(book) ? 'Đã thêm' : book.soLuongHienCo === 0 ? 'Hết sách' : 'Thêm vào giỏ' }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Pagination -->
-    <nav v-if="totalPages > 1" class="pagination-wrap mt-5 d-flex justify-content-center align-items-center gap-2" aria-label="Phân trang danh sách sách">
-      <button
-        class="btn-outline-secondary-custom"
-        :disabled="currentPage === 1"
-        @click="currentPage--"
-        aria-label="Trang trước"
-      >
-        <i class="fas fa-chevron-left" aria-hidden="true"></i>
-      </button>
-      <span class="fw-medium mx-3" aria-current="page">Trang {{ currentPage }} / {{ totalPages }}</span>
-      <button
-        class="btn-outline-secondary-custom"
-        :disabled="currentPage === totalPages"
-        @click="currentPage++"
-        aria-label="Trang sau"
-      >
-        <i class="fas fa-chevron-right" aria-hidden="true"></i>
-      </button>
+    <!-- CONCEPT 1 PAGINATION BAR: Clean Pill Pagination Strip -->
+    <nav v-if="totalPages > 1" class="pagination-bar" aria-label="Phân trang danh sách sách">
+      <div class="pagination-info">
+        Hiển thị trang <strong>{{ currentPage }}</strong> / <strong>{{ totalPages }}</strong> 
+        <span class="pagination-total">(Tổng số {{ filteredAndSortedBooks.length }} cuốn sách)</span>
+      </div>
+      <div class="page-numbers">
+        <button
+          class="page-num-btn"
+          :disabled="currentPage === 1"
+          @click="currentPage--"
+          aria-label="Trang trước"
+        >
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        <button
+          v-for="p in visiblePages"
+          :key="p"
+          class="page-num-btn"
+          :class="{ active: p === currentPage, disabled: p === '...' }"
+          @click="typeof p === 'number' && (currentPage = p)"
+          :disabled="p === '...'"
+        >
+          {{ p }}
+        </button>
+
+        <button
+          class="page-num-btn"
+          :disabled="currentPage === totalPages"
+          @click="currentPage++"
+          aria-label="Trang sau"
+        >
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
     </nav>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, computed, watch, inject } from 'vue';
 import { useStore } from 'vuex';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
-import { showSuccess, showError } from '@/utils/notifications';
+import { showError } from '@/utils/notifications';
 
 const DEFAULT_BOOK_IMG = '/uploads/default-book.jpg';
 
@@ -445,11 +492,16 @@ export default {
   components: { LoadingSpinner },
   setup() {
     const store = useStore();
+    const navigateToTab = inject('navigateToTab', null);
     const error = ref(null);
     const loading = ref(false);
     
     // Filters
-    const searchTerm = ref('');
+    const initialSearch = localStorage.getItem('readerBookSearch') || '';
+    const searchTerm = ref(initialSearch);
+    if (initialSearch) {
+      localStorage.removeItem('readerBookSearch');
+    }
     const selectedCategory = ref('');
     const selectedAuthor = ref('');
     const selectedPublisher = ref('');
@@ -457,12 +509,13 @@ export default {
 
     // Pagination
     const currentPage = ref(1);
-    const itemsPerPage = ref(10);
+    const itemsPerPage = ref(12);
 
     // Cart & Modal state
     const borrowCart = ref(JSON.parse(localStorage.getItem('readerBorrowCart') || '[]'));
     watch(borrowCart, (val) => {
       localStorage.setItem('readerBorrowCart', JSON.stringify(val));
+      window.dispatchEvent(new Event('storage'));
     }, { deep: true });
     const showConfirmModal = ref(false);
     const selectedBook = ref(null);
@@ -535,6 +588,19 @@ export default {
     const allBooks = computed(() => store.getters['book/allBooks'] || []);
     const borrowHistory = computed(() => store.getters['borrow/borrowHistory'] || []);
     
+    // Quick category counts
+    const getCategoryCount = (maTheLoai) => {
+      return allBooks.value.filter(b => b.maTheLoai === maTheLoai).length;
+    };
+
+    const selectCategoryPill = (catId) => {
+      if (selectedCategory.value === catId) {
+        selectedCategory.value = '';
+      } else {
+        selectedCategory.value = catId;
+      }
+    };
+
     // 5-book maximum limit calculation
     const outstandingCopies = computed(() => {
       return borrowHistory.value
@@ -602,6 +668,26 @@ export default {
       return filteredAndSortedBooks.value.slice(start, start + itemsPerPage.value);
     });
 
+    // Pagination visible pages helper
+    const visiblePages = computed(() => {
+      const total = totalPages.value;
+      const current = currentPage.value;
+      if (total <= 7) {
+        const res = [];
+        for (let i = 1; i <= total; i++) res.push(i);
+        return res;
+      }
+      const res = [];
+      res.push(1);
+      if (current > 3) res.push('...');
+      const start = Math.max(2, current - 1);
+      const end = Math.min(total - 1, current + 1);
+      for (let i = start; i <= end; i++) res.push(i);
+      if (current < total - 2) res.push('...');
+      res.push(total);
+      return res;
+    });
+
     // Reset pagination when filters change
     watch([searchTerm, selectedCategory, selectedAuthor, selectedPublisher, sortOption], () => {
       currentPage.value = 1;
@@ -635,7 +721,7 @@ export default {
       );
 
     const addToBorrowCart = (book) => {
-      if (isBookInCart(book)) return; // Không thêm trùng
+      if (isBookInCart(book)) return;
       if (totalCartQty.value >= remainingBorrowLimit.value) {
         showToast(`Bạn chỉ còn có thể mượn tối đa ${remainingBorrowLimit.value} quyển nữa (hạn mức 5 quyển).`, 'error');
         return;
@@ -678,6 +764,14 @@ export default {
         showError(error.value);
       } finally {
         loading.value = false;
+      }
+    };
+
+    const openCartPage = () => {
+      if (navigateToTab) {
+        navigateToTab('BorrowCartPage');
+      } else {
+        showBorrowCart();
       }
     };
 
@@ -730,8 +824,9 @@ export default {
     onMounted(fetchData);
 
     return {
-      books, categories, authors, publishers, loading, error, searchTerm, selectedCategory, selectedAuthor, selectedPublisher, sortOption, clearFilters,
-      currentPage, totalPages, itemsPerPage,
+      books, categories, authors, publishers, allBooks, loading, error, searchTerm, selectedCategory, selectedAuthor, selectedPublisher, sortOption, clearFilters,
+      getCategoryCount, selectCategoryPill,
+      currentPage, totalPages, itemsPerPage, visiblePages, filteredAndSortedBooks,
       borrowCart, showConfirmModal, selectedBook,
       toastMsg, showToast,
       getImageUrl, onImgError,
@@ -739,7 +834,7 @@ export default {
       totalCartQty, outstandingCopies, remainingBorrowLimit, isOverLimit,
       borrowDate, returnDate, minBorrowDate, onBorrowDateChange, onReturnDateChange, loanDurationDays, dateError,
       addToBorrowCart, removeFromCart, changeQty, validateQuantity,
-      showBorrowCart, closeConfirmModal, handleConfirmBorrow, clearError, fetchData,
+      showBorrowCart, openCartPage, closeConfirmModal, handleConfirmBorrow, clearError, fetchData,
       API_URL,
     };
   },
@@ -747,100 +842,119 @@ export default {
 </script>
 
 <style scoped>
-/* ── Imports ─────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-/* ── CSS Variables ───────────────────────────────────────── */
+/* ── Page Scope & Warm Ivory Design System ── */
 .book-list-page {
-  --c-primary:      #2563eb;
-  --c-primary-dk:   #1d4ed8;
-  --c-success:      #16a34a;
-  --c-danger:       #dc2626;
-  --c-bg:           #f8fafc;
-  --c-surface:      #ffffff;
-  --c-border:       #e2e8f0;
-  --c-text:         #0f172a;
-  --c-muted:        #64748b;
-  --c-overlay:      rgba(15, 23, 42, 0.65);
-  --font-display:   'Playfair Display', Georgia, serif;
-  --font-body:      'Outfit', system-ui, sans-serif;
-  --radius-card:    18px;
-  --radius-btn:     999px;
-  --shadow-card:    0 4px 20px rgba(15, 23, 42, 0.07);
-  --shadow-card-h:  0 16px 36px rgba(15, 23, 42, 0.13);
-  --trans:          0.2s ease;
+  --c-primary:        #1e6b53;
+  --c-primary-dk:     #165340;
+  --c-primary-lt:     #1fa57a;
+  --c-primary-subtle: rgba(30, 107, 83, 0.08);
+  --c-primary-border: rgba(30, 107, 83, 0.16);
+  --c-success:        #16a34a;
+  --c-danger:         #dc2626;
+  --c-bg:             #fcfbf7;
+  --c-surface:        #ffffff;
+  --c-border:         #e5e1d8;
+  --c-border-light:   #f0ece3;
+  --c-text:           #123328;
+  --c-muted:          #5a7367;
+  --c-muted-lt:       #7b9489;
+  --c-overlay:        rgba(18, 50, 38, 0.55);
+  --radius-card:      18px;
+  --radius-btn:       999px;
+  --shadow-card:      0 4px 18px rgba(18, 50, 38, 0.04);
+  --shadow-card-h:    0 12px 28px rgba(18, 50, 38, 0.1);
+  --trans:            0.22s ease;
 
-  font-family: var(--font-body);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--c-text);
   min-height: 100vh;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2.2rem 2.5rem 4.5rem;
   background: var(--c-bg);
 }
 
-/* ── Toast ───────────────────────────────────────────────── */
+/* ── App Toast ── */
 .app-toast {
   position: fixed;
-  top: 1.25rem;
-  right: 1.25rem;
-  z-index: 2000;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 2100;
   padding: 0.9rem 1.4rem;
   border-radius: 14px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  max-width: 400px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-  backdrop-filter: blur(8px);
+  font-size: 0.92rem;
+  font-weight: 600;
+  max-width: 420px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
 }
-.app-toast--success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
-.app-toast--error   { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+.app-toast--success {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+.app-toast--error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
 .toast-slide-enter-active,
 .toast-slide-leave-active { transition: all 0.35s ease; }
 .toast-slide-enter-from,
-.toast-slide-leave-to   { opacity: 0; transform: translateY(-12px); }
+.toast-slide-leave-to   { opacity: 0; transform: translateY(-14px); }
 
-/* ── Header ──────────────────────────────────────────────── */
+/* ── Page Header (Concept 1) ── */
 .book-list-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.25rem;
   margin-bottom: 1.8rem;
 }
 .book-list-header__title {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
   color: var(--c-text);
-  margin: 0 0 0.2rem;
-}
-.book-list-header__sub { color: var(--c-muted); margin: 0; font-size: 0.95rem; }
-
-/* ── Cart Button ─────────────────────────────────────────── */
-.cart-badge-btn {
+  margin: 0 0 0.3rem;
+  letter-spacing: -0.4px;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.65rem 1.4rem;
-  border-radius: var(--radius-btn);
-  border: 2px solid var(--c-border);
-  background: var(--c-surface);
-  color: var(--c-muted);
-  font-weight: 500;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all var(--trans);
+  gap: 10px;
 }
-.cart-badge-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.cart-badge-btn--active {
-  border-color: var(--c-primary);
+.book-list-header__title::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 24px;
   background: var(--c-primary);
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+  border-radius: 4px;
 }
-.cart-badge-btn--active:hover { background: var(--c-primary-dk); }
+.book-list-header__sub {
+  color: var(--c-muted);
+  margin: 0 0 0 15px;
+  font-size: 0.92rem;
+}
 
-/* ── Error Alert ─────────────────────────────────────────── */
+/* ── Header Total Count Pill ── */
+.header-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: rgba(30, 107, 83, 0.1);
+  border: 1px solid rgba(30, 107, 83, 0.2);
+  border-radius: var(--radius-btn);
+  color: var(--c-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.header-count-pill strong {
+  color: var(--c-primary-dk);
+}
+
+/* ── Error Alert ── */
 .error-alert {
   background: #fef2f2;
   border: 1px solid #fca5a5;
@@ -852,19 +966,9 @@ export default {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 2px 6px rgba(185, 28, 28, 0.08);
 }
-.error-alert__text {
-  flex: 1;
-  font-weight: 500;
-  font-size: 0.92rem;
-}
-.error-alert__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-left: auto;
-}
+.error-alert__text { flex: 1; font-weight: 600; font-size: 0.9rem; }
+.error-alert__actions { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
 .btn-retry {
   background: #fff;
   border: 1px solid #f87171;
@@ -872,181 +976,226 @@ export default {
   padding: 0.35rem 0.85rem;
   border-radius: 8px;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  transition: all var(--trans);
-}
-.btn-retry:hover {
-  background: #fee2e2;
-  border-color: #ef4444;
 }
 .error-alert__close {
   background: none;
   border: none;
   font-size: 1.25rem;
-  line-height: 1;
   color: #991b1b;
   cursor: pointer;
-  padding: 0.2rem;
-  border-radius: 4px;
-}
-.error-alert__close:hover {
-  background: rgba(185, 28, 28, 0.1);
 }
 
-/* ── Search & Filters ────────────────────────────────────── */
-.search-row { margin-bottom: 2.5rem; }
-.search-filters {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  max-width: 800px;
-}
-.search-wrap {
-  position: relative;
-  min-width: 250px;
-}
-.search-icon {
-  position: absolute;
-  left: 1.1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--c-muted);
-  font-size: 0.9rem;
-}
-.search-input {
-  width: 100%;
-  padding: 0.85rem 2.8rem 0.85rem 2.8rem;
-  border: 1.5px solid var(--c-border);
-  border-radius: 12px;
+/* ── CONCEPT 1: FILTER & SEARCH CARD ── */
+.filter-card {
   background: var(--c-surface);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  color: var(--c-text);
-  outline: none;
-  transition: border-color var(--trans), box-shadow var(--trans);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+  border: 1px solid var(--c-primary-border);
+  border-radius: var(--radius-card);
+  padding: 18px 22px;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.search-input:focus {
-  border-color: var(--c-primary);
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+.filter-row-top {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr;
+  gap: 12px;
 }
-.search-clear {
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-input-wrap i.fa-search {
   position: absolute;
-  right: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 14px;
+  color: var(--c-primary);
+  font-size: 13.5px;
+}
+.search-input-field {
+  width: 100%;
+  height: 42px;
+  padding: 0 34px 0 38px;
+  border: 1.5px solid #dce4e0;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--c-text);
+  background: #fbfcfb;
+  outline: none;
+  transition: all var(--trans);
+}
+.search-input-field:focus {
+  border-color: var(--c-primary);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(30, 107, 83, 0.12);
+}
+.search-clear-btn {
+  position: absolute;
+  right: 12px;
   background: none;
   border: none;
   color: var(--c-muted);
   cursor: pointer;
   font-size: 0.85rem;
 }
-.category-filter-wrap {
+.filter-select-wrap {
   position: relative;
-  min-width: 220px;
+  display: flex;
+  align-items: center;
 }
-.category-icon {
+.filter-select-wrap i {
   position: absolute;
-  left: 1.1rem;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 12px;
   color: var(--c-muted);
-  font-size: 0.9rem;
+  font-size: 13px;
   pointer-events: none;
 }
-.category-select {
+.filter-select {
   width: 100%;
-  padding: 0.85rem 1rem 0.85rem 2.8rem;
-  border: 1.5px solid var(--c-border);
-  border-radius: 12px;
-  background: var(--c-surface);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  color: var(--c-text);
+  height: 42px;
+  padding: 0 28px 0 34px;
+  border: 1.5px solid #dce4e0;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #244136;
+  background: #fbfcfb;
   outline: none;
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e6b53' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
-  background-position: right 1rem center;
-  background-size: 1em;
-  transition: border-color var(--trans), box-shadow var(--trans);
+  background-position: right 10px center;
+  background-size: 11px;
+  transition: all var(--trans);
 }
-.category-select:focus {
+.filter-select:focus {
   border-color: var(--c-primary);
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(30, 107, 83, 0.12);
 }
 
-/* ── Empty State ─────────────────────────────────────────── */
+/* Quick Tags Row */
+.filter-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed var(--c-primary-border);
+}
+.tag-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--c-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-right: 4px;
+}
+.pill-tag {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4b6357;
+  background: #f1f5f2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+.pill-tag:hover {
+  background: #e5ece7;
+  color: var(--c-primary);
+}
+.pill-tag.active {
+  background: rgba(30, 107, 83, 0.12);
+  color: var(--c-primary);
+  border-color: rgba(30, 107, 83, 0.28);
+  font-weight: 700;
+}
+
+/* ── Empty State ── */
 .empty-state {
   text-align: center;
-  padding: 4rem 2rem;
+  padding: 4.5rem 2rem;
   color: var(--c-muted);
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--c-primary-border);
 }
-.empty-state h5 { color: var(--c-text); font-weight: 600; margin-bottom: 0.4rem; }
+.empty-state h5 { color: var(--c-text); font-weight: 700; margin-bottom: 0.4rem; }
 
-/* ── Book Grid ───────────────────────────────────────────── */
-.book-grid {
+/* ── CONCEPT 1 BOOK GRID ── */
+.books-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.8rem;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+  margin-bottom: 2.5rem;
 }
-
-/* ── Book Card ───────────────────────────────────────────── */
 .book-card {
   background: var(--c-surface);
+  border: 1px solid var(--c-primary-border);
   border-radius: var(--radius-card);
-  border: 1px solid var(--c-border);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform var(--trans), box-shadow var(--trans);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--trans), box-shadow var(--trans), border-color var(--trans);
+  position: relative;
 }
 .book-card:hover {
   transform: translateY(-5px);
   box-shadow: var(--shadow-card-h);
+  border-color: rgba(30, 107, 83, 0.32);
 }
-.book-card--out { opacity: 0.72; }
+.book-card--out { opacity: 0.75; }
 
-.book-card__cover-wrap {
+/* Cover Area */
+.book-cover-wrap {
   position: relative;
-  padding-top: 135%; /* Standard book aspect ratio (3:4) */
+  height: 200px;
+  background: linear-gradient(135deg, #f5f3ec 0%, #ebe7de 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  background: #f1f5f9;
   cursor: pointer;
 }
-.book-card__cover {
-  position: absolute;
-  inset: 0;
+.book-cover-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease, filter 0.4s ease;
 }
-.book-card:hover .book-card__cover { transform: scale(1.05); filter: brightness(0.9); }
-
-.book-card__overlay {
-  position: absolute;
-  top: 0.8rem;
-  left: 0.8rem;
-  z-index: 2;
+.book-card:hover .book-cover-img {
+  transform: scale(1.06);
+  filter: brightness(0.94);
 }
 .stock-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+  backdrop-filter: blur(4px);
 }
-.stock-badge--ok  { background: rgba(22,163,74,0.88); color: #fff; }
-.stock-badge--out { background: rgba(220,38,38,0.88); color: #fff; }
+.stock-badge--ok  { background: rgba(22, 101, 52, 0.92); color: #fff; }
+.stock-badge--out { background: rgba(220, 38, 38, 0.92); color: #fff; }
 
 .book-card__hover-view {
   position: absolute;
@@ -1054,106 +1203,184 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0,0,0,0.3);
+  background: rgba(18, 50, 38, 0.35);
   opacity: 0;
   transition: opacity var(--trans);
   z-index: 1;
 }
-.book-card__cover-wrap:hover .book-card__hover-view { opacity: 1; }
+.book-cover-wrap:hover .book-card__hover-view { opacity: 1; }
 .book-card__hover-view span {
-  background: rgba(255,255,255,0.9);
-  color: var(--c-text);
-  padding: 0.5rem 1rem;
+  background: #ffffff;
+  color: var(--c-primary);
+  padding: 5px 12px;
   border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  transform: translateY(10px);
+  font-weight: 700;
+  font-size: 0.78rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(8px);
   transition: transform var(--trans);
 }
-.book-card__cover-wrap:hover .book-card__hover-view span { transform: translateY(0); }
+.book-cover-wrap:hover .book-card__hover-view span { transform: translateY(0); }
 
-.book-card__body {
-  padding: 1.25rem 1.25rem 0.75rem;
-  flex: 1;
+/* Card Body */
+.book-card-body {
+  padding: 14px 14px 14px;
   display: flex;
   flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
 }
 .category-tag {
-  display: inline-block;
-  background: #eff6ff;
-  color: var(--c-primary);
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.2rem 0.65rem;
   align-self: flex-start;
-  margin-bottom: 0.75rem;
-}
-.book-card__title {
-  font-family: var(--font-display);
+  font-size: 0.68rem;
   font-weight: 700;
-  font-size: 1.1rem;
+  color: var(--c-primary);
+  background: rgba(30, 107, 83, 0.09);
+  padding: 2px 8px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+.book-title {
+  font-size: 0.92rem;
+  font-weight: 700;
   color: var(--c-text);
-  margin: 0 0 0.5rem 0;
+  line-height: 1.35;
+  height: 38px;
+  overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
+  margin-bottom: 5px;
   cursor: pointer;
-  line-height: 1.3;
+  transition: color var(--trans);
 }
-.book-card__title:hover { color: var(--c-primary); }
-.book-card__author {
-  font-size: 0.85rem;
+.book-title:hover { color: var(--c-primary); }
+
+.book-author {
+  font-size: 0.78rem;
   color: var(--c-muted);
-  margin: 0 0 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 500;
 }
-.book-card__meta {
+.book-meta-row {
+  font-size: 0.74rem;
+  color: var(--c-muted-lt);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px dashed #e2e8f0;
+  gap: 3px;
+  padding-top: 6px;
+  border-top: 1px solid var(--c-border-light);
+  margin-bottom: 12px;
 }
-.meta-item { font-size: 0.8rem; color: var(--c-muted); display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-.book-card__footer {
-  padding: 0 1.25rem 1.25rem;
-}
-.btn-add-to-cart {
+/* Card Button: Concept 1 Pill Actions */
+.btn-add-cart {
   width: 100%;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  border: none;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 600;
+  height: 34px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   transition: all var(--trans);
+  border: none;
+}
+.btn-add-cart--normal {
+  background: rgba(30, 107, 83, 0.1);
+  color: var(--c-primary);
+  border: 1px solid rgba(30, 107, 83, 0.25);
+}
+.btn-add-cart--normal:hover:not(:disabled) {
   background: var(--c-primary);
-  color: #fff;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(30, 107, 83, 0.25);
 }
-.btn-add-to-cart:hover:not(:disabled) {
-  background: var(--c-primary-dk);
-  box-shadow: 0 4px 12px rgba(37,99,235,0.35);
-}
-.btn-add-to-cart--added {
-  background: var(--c-success);
+.btn-add-cart--added {
+  background: linear-gradient(135deg, #1fa57a, #165340);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(30, 107, 83, 0.2);
   cursor: not-allowed;
 }
-.btn-add-to-cart--out {
-  background: #94a3b8;
+.btn-add-cart--out {
+  background: #f1f5f2;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
   cursor: not-allowed;
 }
-.btn-add-to-cart:disabled { opacity: 0.8; }
 
-/* ── Modal Overlay (Shared) ──────────────────────────────── */
+/* ── CONCEPT 1 PAGINATION BAR ── */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--c-surface);
+  border-radius: 14px;
+  border: 1px solid var(--c-primary-border);
+  font-size: 0.85rem;
+  color: var(--c-muted);
+  box-shadow: var(--shadow-card);
+}
+.pagination-info strong { color: var(--c-text); }
+.pagination-total { color: var(--c-muted-lt); margin-left: 6px; }
+
+.page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-num-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1.5px solid #dce4e0;
+  background: #ffffff;
+  color: var(--c-text);
+  font-family: inherit;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all var(--trans);
+}
+.page-num-btn:hover:not(:disabled):not(.active) {
+  background: #f2f7f4;
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+.page-num-btn.active {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: #ffffff;
+}
+.page-num-btn.disabled,
+.page-num-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Borrow Drawer (Synchronized Emerald Theme) ── */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1175,7 +1402,6 @@ export default {
 .modal-fade-leave-active .borrow-drawer { transition: transform 0.3s ease; }
 .modal-fade-enter-from .borrow-drawer,
 .modal-fade-leave-to .borrow-drawer { transform: translateX(100%); }
-
 .modal-fade-enter-active .book-detail-modal,
 .modal-fade-leave-active .book-detail-modal { transition: transform 0.3s ease, opacity 0.3s ease; }
 .modal-fade-enter-from .book-detail-modal,
@@ -1183,7 +1409,223 @@ export default {
 .modal-fade-enter-from,
 .modal-fade-leave-to { opacity: 0; }
 
-/* ── Book Detail Modal ───────────────────────────────────── */
+.borrow-drawer {
+  width: min(480px, 100vw);
+  background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: -8px 0 40px rgba(18, 50, 38, 0.18);
+}
+.borrow-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--c-primary-border);
+  flex-shrink: 0;
+}
+.borrow-drawer__title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--c-text);
+  display: flex;
+  align-items: center;
+}
+.borrow-drawer__title i { color: var(--c-primary); }
+.borrow-drawer__close {
+  background: #f1f5f2;
+  border: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--c-muted);
+  font-size: 0.95rem;
+  transition: all var(--trans);
+}
+.borrow-drawer__close:hover { background: #e2e9e5; color: var(--c-text); }
+
+.borrow-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.1rem 1.5rem;
+}
+.borrow-drawer__note {
+  background: rgba(30, 107, 83, 0.08);
+  border: 1px solid rgba(30, 107, 83, 0.2);
+  border-radius: 11px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: #165340;
+  margin-bottom: 1rem;
+}
+
+/* Limit Box */
+.cart-limit-box {
+  background: #f8faf9;
+  border: 1px solid var(--c-primary-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.cart-limit-box--warning {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+.limit-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--c-text);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.limit-label i { color: var(--c-primary); }
+.limit-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+.limit-badge--normal {
+  background: rgba(30, 107, 83, 0.1);
+  color: var(--c-primary);
+  border: 1px solid rgba(30, 107, 83, 0.2);
+}
+.limit-badge--danger {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+.limit-detail { font-size: 0.8rem; color: var(--c-muted); margin-top: 4px; }
+.limit-alert-msg {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  margin-top: 6px;
+}
+
+/* Dates Box */
+.cart-dates-box {
+  background: #f8faf9;
+  border: 1px solid var(--c-primary-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.cart-dates-header {
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin-bottom: 0.65rem;
+}
+.cart-dates-header i { color: var(--c-primary); }
+.cart-dates-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.date-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.date-label { font-size: 0.75rem; font-weight: 700; color: #475569; }
+.date-input {
+  border: 1.5px solid #dce4e0;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.84rem;
+  color: var(--c-text);
+  background: #ffffff;
+  outline: none;
+  transition: border-color var(--trans);
+}
+.date-input:focus {
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px rgba(30, 107, 83, 0.12);
+}
+.date-error { color: var(--c-danger); font-size: 0.75rem; margin-top: 0.4rem; }
+.date-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--c-muted);
+  margin-top: 0.45rem;
+}
+
+/* Cart Items */
+.cart-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.cart-item {
+  display: grid;
+  grid-template-columns: 54px 1fr auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--c-primary-border);
+  border-radius: 12px;
+  background: #fbfdfb;
+}
+.cart-item__cover { width: 54px; height: 70px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: #eee; }
+.cart-item__img { width: 100%; height: 100%; object-fit: cover; }
+.cart-item__info { overflow: hidden; }
+.cart-item__name { font-weight: 700; font-size: 0.85rem; margin: 0 0 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-text); }
+.cart-item__stock { font-size: 0.74rem; color: var(--c-muted); margin: 0; }
+.cart-item__qty { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.qty-label { font-size: 0.7rem; color: var(--c-muted); }
+.qty-control { display: flex; align-items: center; border: 1.5px solid #dce4e0; border-radius: 8px; overflow: hidden; }
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: #f1f5f2;
+  color: var(--c-text);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background var(--trans);
+}
+.qty-btn:disabled { color: #cbd5e1; cursor: not-allowed; }
+.qty-btn:hover:not(:disabled) { background: #e2e8e5; }
+.qty-input {
+  width: 38px;
+  border: none;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.2rem 0;
+  outline: none;
+  background: transparent;
+  -moz-appearance: textfield;
+}
+.qty-input::-webkit-inner-spin-button,
+.qty-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.cart-item__remove {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.3rem;
+  transition: color var(--trans);
+}
+.cart-item__remove:hover { color: var(--c-danger); }
+.cart-empty { text-align: center; padding: 2.5rem; color: var(--c-muted); }
+
+.borrow-drawer__footer {
+  padding: 1.1rem 1.5rem;
+  border-top: 1px solid var(--c-primary-border);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+/* ── Book Detail Modal ── */
 .book-detail-modal {
   background: var(--c-surface);
   border-radius: 20px;
@@ -1193,8 +1635,9 @@ export default {
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  box-shadow: 0 24px 50px rgba(18, 50, 38, 0.2);
   overflow: hidden;
+  border: 1px solid var(--c-primary-border);
 }
 .modal-close {
   position: absolute;
@@ -1203,7 +1646,7 @@ export default {
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
-  background: rgba(0,0,0,0.05);
+  background: rgba(0, 0, 0, 0.05);
   border: none;
   cursor: pointer;
   display: flex;
@@ -1214,15 +1657,11 @@ export default {
   z-index: 10;
   transition: background 0.2s;
 }
-.modal-close:hover { background: rgba(0,0,0,0.1); }
-.book-detail-content {
-  display: flex;
-  flex-direction: row;
-  overflow-y: auto;
-}
+.modal-close:hover { background: rgba(0, 0, 0, 0.1); }
+.book-detail-content { display: flex; flex-direction: row; overflow-y: auto; }
 .book-detail-cover {
-  flex: 0 0 40%;
-  background: #f1f5f9;
+  flex: 0 0 38%;
+  background: #f5f4ed;
   display: flex;
   padding: 2rem;
   align-items: center;
@@ -1231,339 +1670,106 @@ export default {
 .book-detail-cover img {
   width: 100%;
   height: auto;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 .book-detail-info {
   flex: 1;
-  padding: 2.5rem 2rem 2.5rem 1.5rem;
+  padding: 2.2rem 2rem 2.2rem 1.5rem;
   display: flex;
   flex-direction: column;
 }
 .book-detail-title {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0 0 0.4rem 0;
   color: var(--c-text);
-  line-height: 1.2;
+  line-height: 1.25;
 }
-.book-detail-author {
-  font-size: 1.1rem;
-  color: var(--c-muted);
-  font-weight: 500;
-  margin: 0;
-}
+.book-detail-author { font-size: 0.95rem; color: var(--c-muted); font-weight: 600; margin: 0; }
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  margin-top: 1.5rem;
-  background: #f8fafc;
-  padding: 1.5rem;
+  gap: 1.1rem;
+  background: #f8faf9;
+  padding: 1.25rem;
   border-radius: 12px;
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--c-primary-border);
 }
 .detail-item { display: flex; flex-direction: column; gap: 0.2rem; }
 .detail-item--full { grid-column: 1 / -1; }
-.detail-item label { font-size: 0.8rem; font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.detail-item span { font-size: 0.95rem; font-weight: 500; color: var(--c-text); }
+.detail-item label { font-size: 0.72rem; font-weight: 700; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.detail-item span { font-size: 0.9rem; font-weight: 600; color: var(--c-text); }
 
-/* ── Borrow Drawer ───────────────────────────────────────── */
-.borrow-drawer {
-  width: min(480px, 100vw);
-  background: var(--c-surface);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  box-shadow: -8px 0 40px rgba(0,0,0,0.18);
-}
-.borrow-drawer__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--c-border);
-  flex-shrink: 0;
-}
-.borrow-drawer__title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  margin: 0;
-  color: var(--c-text);
-}
-.borrow-drawer__close {
-  background: #f1f5f9;
-  border: none;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  cursor: pointer;
-  color: var(--c-muted);
-  font-size: 0.9rem;
-  transition: background var(--trans);
-}
-.borrow-drawer__close:hover { background: #e2e8f0; }
-
-.borrow-drawer__body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1rem 1.5rem;
-}
-.borrow-drawer__note {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  padding: 0.7rem 0.9rem;
-  font-size: 0.85rem;
-  color: #1e40af;
-  margin-bottom: 0.85rem;
-}
-
-/* ── Cart Limit Box ──────────────────────────────────────── */
-.cart-limit-box {
-  background: #f8fafc;
-  border: 1px solid var(--c-border);
-  border-radius: 12px;
-  padding: 0.85rem 1rem;
-  margin-bottom: 1.25rem;
-  transition: all var(--trans);
-}
-.cart-limit-box--warning {
-  background: #fff7ed;
-  border-color: #fed7aa;
-}
-.limit-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--c-text);
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.limit-badge {
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-}
-.limit-badge--normal {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #dbeafe;
-}
-.limit-badge--danger {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-}
-.limit-detail {
-  font-size: 0.8rem;
-  color: var(--c-muted);
-}
-.limit-alert-msg {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #b91c1c;
-  background: #fee2e2;
-  border: 1px solid #fca5a5;
-  border-radius: 8px;
-  padding: 0.45rem 0.75rem;
-}
-
-/* ── Cart Dates Box ───────────────────────────────────────── */
-.cart-dates-box {
-  background: #f8fafc;
-  border: 1px solid var(--c-border);
-  border-radius: 12px;
-  padding: 0.85rem 1rem;
-  margin-bottom: 1.25rem;
-  transition: all var(--trans);
-}
-.cart-dates-header {
-  display: flex;
-  align-items: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--c-text);
-  margin-bottom: 0.65rem;
-}
-.cart-dates-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-.date-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.date-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #475569;
-}
-.date-input {
-  border: 1px solid var(--c-border);
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.85rem;
-  color: var(--c-text);
-  background: #ffffff;
-  outline: none;
-  transition: border-color var(--trans);
-}
-.date-input:focus {
-  border-color: var(--c-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-.date-error {
-  color: var(--c-danger);
-  font-size: 0.75rem;
-  margin-top: 0.4rem;
-  display: flex;
-  align-items: center;
-}
-.date-hint {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.78rem;
-  color: #64748b;
-  margin-top: 0.45rem;
-}
-
-.borrow-drawer__footer {
-  padding: 1rem 1.5rem;
-  border-top: 1px solid var(--c-border);
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-
-/* ── Cart List ───────────────────────────────────────────── */
-.cart-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem; }
-
-.cart-item {
-  display: grid;
-  grid-template-columns: 56px 1fr auto auto;
-  gap: 0.75rem;
-  align-items: center;
-  padding: 0.75rem;
-  border: 1px solid var(--c-border);
-  border-radius: 12px;
-  background: #f8fafc;
-}
-.cart-item__cover { width: 56px; height: 72px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
-.cart-item__img   { width: 100%; height: 100%; object-fit: cover; }
-.cart-item__info  { overflow: hidden; }
-.cart-item__name  { font-weight: 600; font-size: 0.85rem; margin: 0 0 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cart-item__stock { font-size: 0.75rem; color: var(--c-muted); margin: 0; }
-
-.cart-item__qty { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
-.qty-label { font-size: 0.7rem; color: var(--c-muted); white-space: nowrap; }
-.qty-control { display: flex; align-items: center; border: 1px solid var(--c-border); border-radius: 8px; overflow: hidden; }
-.qty-btn {
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: #f1f5f9;
-  color: var(--c-text);
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: background var(--trans);
-}
-.qty-btn:disabled { color: #cbd5e1; cursor: not-allowed; }
-.qty-btn:hover:not(:disabled) { background: #e2e8f0; }
-.qty-input {
-  width: 40px;
-  border: none;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0.2rem 0;
-  outline: none;
-  background: transparent;
-  -moz-appearance: textfield;
-}
-.qty-input::-webkit-inner-spin-button,
-.qty-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-.qty-error { font-size: 0.7rem; color: var(--c-danger); margin: 0; }
-
-.cart-item__remove {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: color var(--trans);
-  padding: 0.3rem;
-}
-.cart-item__remove:hover { color: var(--c-danger); }
-
-.cart-empty { text-align: center; padding: 2.5rem; color: var(--c-muted); }
-
-/* ── Buttons ─────────────────────────────────────────────── */
-.btn-primary-custom {
+/* ── Buttons ── */
+.btn-emerald-custom {
   padding: 0.65rem 1.4rem;
   border-radius: var(--radius-btn);
   border: none;
-  background: var(--c-primary);
+  background: linear-gradient(135deg, #1fa57a, #165340);
   color: #fff;
-  font-family: var(--font-body);
-  font-weight: 600;
+  font-family: inherit;
+  font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(30, 107, 83, 0.25);
   transition: all var(--trans);
 }
-.btn-primary-custom:hover:not(:disabled) { background: var(--c-primary-dk); box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
-.btn-primary-custom:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-emerald-custom:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(30, 107, 83, 0.35);
+}
+.btn-emerald-custom:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
-.btn-outline-secondary-custom {
+.btn-outline-custom {
   padding: 0.65rem 1.2rem;
   border-radius: var(--radius-btn);
-  border: 1.5px solid var(--c-border);
+  border: 1.5px solid #dce4e0;
   background: transparent;
   color: var(--c-muted);
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
   cursor: pointer;
   transition: all var(--trans);
 }
-.btn-outline-secondary-custom:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.btn-outline-custom:hover {
+  background: #f1f5f2;
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
 
-/* ── Focus Visible ───────────────────────────────────────── */
+/* ── Focus States ── */
 button:focus-visible,
 input:focus-visible,
-select:focus-visible,
-a:focus-visible {
+select:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .book-detail-content { flex-direction: column; }
-  .book-detail-cover { padding: 1.5rem; }
-  .book-detail-cover img { max-height: 250px; }
-  .book-detail-info { padding: 1.5rem; }
-  .search-filters { flex-direction: column; width: 100%; max-width: 100%; }
-  .category-filter-wrap { width: 100%; }
+/* ── Responsive Queries ── */
+@media (max-width: 1200px) {
+  .books-grid { grid-template-columns: repeat(4, 1fr); }
+  .filter-row-top { grid-template-columns: 2fr 1fr 1fr 1fr; }
 }
-@media (max-width: 640px) {
-  .book-list-page { padding: 1.25rem 0.75rem 3rem; }
-  .book-list-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
-  .book-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.85rem; }
-  .cart-item { grid-template-columns: 48px 1fr auto auto; padding: 0.6rem; }
+@media (max-width: 900px) {
+  .books-grid { grid-template-columns: repeat(3, 1fr); }
+  .filter-row-top { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .book-list-page { padding: 1.5rem 1rem 3.5rem; }
+  .book-detail-content { flex-direction: column; }
+  .book-detail-cover { padding: 1.25rem; }
+  .book-detail-info { padding: 1.25rem; }
+  .filter-row-top { grid-template-columns: 1fr; }
+  .pagination-bar { flex-direction: column; gap: 10px; align-items: center; }
+}
+@media (max-width: 600px) {
+  .books-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .book-cover-wrap { height: 160px; }
   .borrow-drawer { width: 100vw; }
-  .cart-badge-btn { width: 100%; justify-content: center; }
-  .btn-add-to-cart { min-height: 42px; }
+  .header-count-pill { width: 100%; justify-content: center; }
 }
 </style>

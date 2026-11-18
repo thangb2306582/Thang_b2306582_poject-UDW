@@ -88,6 +88,22 @@ export default {
         commit('SET_LOADING', false);
       }
     },
+    async loginWithGoogle({ commit }, payload) {
+      try {
+        commit('SET_LOADING', true);
+        commit('SET_ERROR', null);
+        const response = await api.post('/auth/google', payload);
+        commit('SET_USER', response.data.docgia);
+        commit('SET_TOKEN', response.data.token);
+        commit('SET_USER_TYPE', 'reader');
+        return response;
+      } catch (error) {
+        commit('SET_ERROR', error.response?.data?.error || error.response?.data?.message || 'Ủy quyền Google thất bại');
+        throw error;
+      } finally {
+        commit('SET_LOADING', false);
+      }
+    },
     async getProfile({ commit, state }) {
       try {
         commit('SET_LOADING', true);

@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   MAX_BORROW_COPIES,
+  DAILY_OVERDUE_FINE,
   OUTSTANDING_BORROW_STATUSES,
   sumCopyQuantity,
   exceedsBorrowLimit,
@@ -45,4 +46,8 @@ test('return request changes the displayed status without changing stored loan s
   );
   assert.equal(getLoanDisplayStatus({ trangThai: 'Đang mượn', yeuCauTraAt: null }), 'Đang mượn');
   assert.equal(getLoanDisplayStatus({ trangThai: 'Đã trả', yeuCauTraAt: '2026-10-01T12:00:00.000Z' }), 'Đã trả');
+});
+
+test('daily overdue fine is 2000 VND per copy per day', () => {
+  assert.equal(DAILY_OVERDUE_FINE, 2000);
 });

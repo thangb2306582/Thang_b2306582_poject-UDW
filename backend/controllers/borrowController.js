@@ -10,6 +10,7 @@ const {
   exceedsBorrowLimit,
   getDueDate,
   getLoanDisplayStatus,
+  DAILY_OVERDUE_FINE,
 } = require('../utils/borrowRules');
 
 const getOutstandingCopies = async (maDocGia) => {
@@ -274,7 +275,7 @@ const updateBorrowRequest = async (req, res) => {
 
         const lastReturn = await PhieuTra.findOne().sort({ maPhieuTra: -1 });
         const nextMaPhieuTra = (lastReturn?.maPhieuTra || 0) + 1;
-        const tienPhat = diffDays > 0 ? diffDays * 5000 * item.soLuongSachMuon : 0;
+        const tienPhat = diffDays > 0 ? diffDays * (DAILY_OVERDUE_FINE || 2000) * item.soLuongSachMuon : 0;
 
         await PhieuTra.create({
           maPhieuTra: nextMaPhieuTra,
