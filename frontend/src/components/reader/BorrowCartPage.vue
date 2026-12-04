@@ -276,9 +276,13 @@ import { ref, computed, watch, inject, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { showSuccess, showError } from '@/utils/notifications';
+import { getReaderBorrowCartKey, loadReaderBorrowCart } from '@/utils/readerBorrowCart';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050';
-const DEFAULT_BOOK_IMG = '/uploads/sach/default-book.png';
+const IMAGE_BASE_URL = (
+  import.meta.env.VITE_API_IMAGE_URL
+  || (import.meta.env.VITE_API_URL || 'http://localhost:5050').replace(/\/api\/?$/, '')
+).replace(/\/+$/, '');
+const DEFAULT_BOOK_IMG = 'uploads/default-book.jpg';
 
 export default {
   name: 'BorrowCartPage',
@@ -296,10 +300,12 @@ export default {
     };
 
     const loading = ref(false);
-    const borrowCart = ref(JSON.parse(localStorage.getItem('readerBorrowCart') || '[]'));
+    const currentUser = store.getters['auth/currentUser'];
+    const borrowCartKey = getReaderBorrowCartKey(currentUser);
+    const borrowCart = ref(loadReaderBorrowCart(currentUser));
 
     watch(borrowCart, (val) => {
-      localStorage.setItem('readerBorrowCart', JSON.stringify(val));
+      localStorage.setItem(borrowCartKey, JSON.stringify(val));
       window.dispatchEvent(new Event('storage'));
     }, { deep: true });
 
@@ -400,13 +406,14 @@ export default {
     };
 
     const getImageUrl = (imagePath) => {
-      if (!imagePath) return `${API_URL}/${DEFAULT_BOOK_IMG.replace(/^\//, '')}`;
+      if (!imagePath) return `${IMAGE_BASE_URL}/${DEFAULT_BOOK_IMG}`;
       if (imagePath.startsWith('http')) return imagePath;
-      return `${API_URL}/${imagePath.replace(/^\//, '')}`;
+      return `${IMAGE_BASE_URL}/${imagePath.replace(/^\/+/, '')}`;
     };
 
     const onImgError = (e) => {
-      e.target.src = `${API_URL}/${DEFAULT_BOOK_IMG.replace(/^\//, '')}`;
+      const fallbackUrl = `${IMAGE_BASE_URL}/${DEFAULT_BOOK_IMG}`;
+      if (e.target.src !== fallbackUrl) e.target.src = fallbackUrl;
     };
 
     const goToShelf = () => {
@@ -446,7 +453,10 @@ export default {
           window.location.reload();
         }
       } catch (err) {
-        showToast(err.response?.data?.message || 'Có lỗi xảy ra khi gửi yêu cầu mượn', 'error');
+        const message = err.response?.data?.code === 'ACCOUNT_LOCKED'
+          ? 'Tài khoản của bạn bị khóa do vi phạm quy định của thư viện. Vui lòng liên hệ thư viện để trao đổi và nộp phạt trước khi tiếp tục sử dụng thư viện trực tuyến.'
+          : err.response?.data?.message || 'Có lỗi xảy ra khi gửi yêu cầu mượn';
+        showToast(message, 'error');
       } finally {
         loading.value = false;
       }

@@ -33,6 +33,31 @@ const getAllBooks = async (req, res) => {
   }
 };
 
+const getTopBorrowedBooks = async (req, res) => {
+  try {
+    const top = await PhieuMuon.aggregate([
+      { $match: { trangThai: { $in: ['Đang mượn', 'Đã trả'] } } },
+      { $unwind: '$chiTiet' },
+      { $group: { _id: '$chiTiet.maSach', totalBorrowed: { $sum: '$chiTiet.soLuongSachMuon' } } },
+      { $sort: { totalBorrowed: -1, _id: 1 } },
+      { $limit: 3 },
+    ]);
+    const books = await Promise.all(top.map(async item => {
+      const book = await Sach.findOne({ maSach: item._id }).lean();
+      if (!book) return null;
+      const [author, category] = await Promise.all([
+        TacGia.findOne({ maTacGia: book.maTacGia }).lean(),
+        TheLoai.findOne({ maTheLoai: book.maTheLoai }).lean(),
+      ]);
+      return { ...book, TacGia: author, TheLoai: category, totalBorrowed: item.totalBorrowed };
+    }));
+    res.json(books.filter(Boolean));
+  } catch (error) {
+    logger.error('Error fetching top borrowed books', { error: error.message });
+    res.status(500).json({ message: 'Không thể tải danh sách sách được mượn nhiều nhất' });
+  }
+};
+
 const getBookById = async (req, res) => {
   try {
     const maSach = Number(req.params.maSach);
@@ -224,6 +249,7 @@ const deleteBook = async (req, res) => {
 
 module.exports = {
   getAllBooks,
+  getTopBorrowedBooks,
   getBookById,
   createBook,
   updateBook,

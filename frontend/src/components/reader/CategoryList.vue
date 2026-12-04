@@ -66,8 +66,8 @@
     <div v-else class="card-grid">
       <div v-for="category in categories" :key="category.maTheLoai" class="info-card">
         <div class="info-card__top">
-          <div class="card-icon-box">
-            <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div class="card-icon-box category-icon-box">
+            <i :class="['fas', categoryIconClass(category.tenTheLoai)]" aria-hidden="true"></i>
           </div>
           <span class="badge-code">Mã: {{ category.maTheLoai }}</span>
         </div>
@@ -199,6 +199,17 @@ export default {
       return allBooks.value.filter(book => book.maTheLoai === category.maTheLoai).length;
     };
 
+    const categoryIconClass = (categoryName = '') => {
+      const name = categoryName.toLocaleLowerCase('vi');
+      if (name.includes('xã hội')) return 'fa-users';
+      if (name.includes('khoa học')) return 'fa-flask';
+      if (name.includes('công nghệ') || name.includes('thông tin')) return 'fa-laptop-code';
+      if (name.includes('tâm lý') || name.includes('kỹ năng')) return 'fa-brain';
+      if (name.includes('kinh tế') || name.includes('đầu tư')) return 'fa-chart-line';
+      if (name.includes('văn học')) return 'fa-book-open';
+      return 'fa-layer-group';
+    };
+
     const categoryBooks = computed(() => {
       if (!selectedCategory.value) return [];
       return allBooks.value.filter(book =>
@@ -250,6 +261,7 @@ export default {
       selectedCategory,
       categoryBooks,
       categoryBooksCount,
+      categoryIconClass,
       clearError,
       fetchData,
       showCategoryBooks,
@@ -485,6 +497,7 @@ export default {
   font-size: 1.1rem;
   box-shadow: 0 4px 10px rgba(30, 107, 83, 0.22);
 }
+.category-icon-box { background:#f2f6f3; color:#286b50; box-shadow:none; border:1px solid #e0e9e2; }
 .badge-code {
   font-size: 0.74rem;
   font-weight: 700;

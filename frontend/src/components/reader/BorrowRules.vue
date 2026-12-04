@@ -5,7 +5,7 @@
       <div class="page-header__left">
         <h1 class="page-title">Quy định & Điều khoản Mượn - Trả sách</h1>
         <p class="page-sub">
-          Chính sách xử phạt trễ hạn, bồi thường hư hỏng rách sách và mất sách áp dụng cho độc giả Thư viện sách Online
+          Các mức phí và chế tài cần biết khi mượn, trả sách
         </p>
       </div>
       <div class="page-header__right">
@@ -25,8 +25,8 @@
             <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
           </div>
           <div>
-            <h2 class="pillar-title">1. Quy định Trả sách muộn</h2>
-            <div class="pillar-subtitle">Hạn mượn chuẩn: 14 ngày/lần</div>
+            <h2 class="pillar-title">Trả sách đúng hạn</h2>
+            <div class="pillar-subtitle">Thời hạn mượn: 14 ngày</div>
           </div>
         </div>
         <ul class="pillar-rule-list">
@@ -35,16 +35,8 @@
             <span>Mức phạt quá hạn: <strong>2.000 VNĐ / ngày / quyển</strong>.</span>
           </li>
           <li>
-            <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span>Tự động gửi email/thông báo nhắc nhở sau ngày hẹn trả.</span>
-          </li>
-          <li>
-            <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span><strong>Khóa quyền mượn sách mới</strong> ngay khi có 1 sách quá hạn.</span>
-          </li>
-          <li>
-            <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span>Quá hạn > 30 ngày: Khóa toàn bộ tài khoản, chuyển diện chiếm dụng.</span>
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span>Trễ hạn: <strong>2.000đ/ngày/quyển</strong>. Phí được tính khi thủ thư xác nhận trả.</span>
           </li>
         </ul>
       </div>
@@ -56,22 +48,22 @@
             <i class="fas fa-bandage" aria-hidden="true"></i>
           </div>
           <div>
-            <h2 class="pillar-title">2. Quy định Rách & Hư hỏng</h2>
-            <div class="pillar-subtitle">Kiểm tra trực tiếp tại quầy trả</div>
+            <h2 class="pillar-title">Sách hư hỏng</h2>
+            <div class="pillar-subtitle">Thủ thư kiểm tra khi nhận trả</div>
           </div>
         </div>
         <ul class="pillar-rule-list">
           <li>
             <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span><strong>Hư hỏng nhẹ</strong> (rách mép, bong gáy, vẽ chì): Phạt <strong>10% – 30% giá bìa</strong> (phí phục chế).</span>
+            <span><strong>Hư hỏng nhẹ</strong> (rách mép, bong gáy, vẽ chì): Bồi thường <strong>20% đơn giá sách</strong> để phục chế.</span>
           </li>
           <li>
             <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span><strong>Hư hỏng nặng</strong> (ướt nước, mất trang, rách nát): Xem như mất sách, bồi thường tài liệu mới.</span>
+            <span><strong>Hư hỏng nặng:</strong> 100% đơn giá + 20.000đ phí kỹ thuật/quyển.</span>
           </li>
           <li>
             <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span>Độc giả đối chiếu và kiểm tra tình trạng sách cùng thủ thư khi nhận.</span>
+            <span>Hư hỏng nhẹ: 20% đơn giá sách.</span>
           </li>
         </ul>
       </div>
@@ -83,30 +75,29 @@
             <i class="fas fa-book-skull" aria-hidden="true"></i>
           </div>
           <div>
-            <h2 class="pillar-title">3. Quy định Mất sách</h2>
-            <div class="pillar-subtitle">Bồi thường tài sản thư viện</div>
+            <h2 class="pillar-title">Mất sách & thanh toán</h2>
+            <div class="pillar-subtitle">Bồi thường theo đơn giá trong hệ thống</div>
           </div>
         </div>
         <ul class="pillar-rule-list">
           <li>
             <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span><strong>Cách 1 (Khuyên dùng)</strong>: Mua đền 01 bản sách mới đúng tựa + <strong>20.000đ</strong> phí kỹ thuật.</span>
+            <span>Mất sách: Bồi thường <strong>100% đơn giá + 20.000đ phí kỹ thuật/quyển</strong>.</span>
           </li>
           <li>
             <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span><strong>Cách 2</strong>: Đền tiền mặt <strong>100% – 200% đơn giá sách</strong> (đặc biệt với sách hiếm/ngừng xuất bản).</span>
+            <span>Tài khoản bị khóa toàn bộ đến khi thủ thư xác nhận đã thanh toán.</span>
           </li>
           <li>
             <i class="fas fa-check-circle" aria-hidden="true"></i>
-            <span>Tài khoản được mở khóa quyền mượn ngay sau khi hoàn tất đền bù.</span>
+            <span>Mức bồi thường mất sách: 100% đơn giá + 20.000đ phí kỹ thuật/quyển.</span>
           </li>
         </ul>
       </div>
     </div>
 
-    <!-- Main Detailed Rules Table (Accurately mirrors user's configuration table) -->
-    <div class="rules-card">
-      <div class="rules-card-head">
+    <details class="rules-card">
+      <summary class="rules-card-head">
         <div class="rules-card-title">
           <i class="fas fa-table-list" style="color: #1e6b53;" aria-hidden="true"></i>
           <span>Bảng tóm tắt cấu hình quy tắc & chế tài xử lý (Dành cho hệ thống Thư viện)</span>
@@ -114,7 +105,7 @@
         <span class="rules-card-tag">
           <i class="fas fa-bolt me-1" aria-hidden="true"></i>Tự động áp dụng & Kiểm soát qua Phiếu Trả
         </span>
-      </div>
+      </summary>
 
       <div class="table-responsive">
         <table class="rules-table">
@@ -186,7 +177,7 @@
                 </span>
               </td>
               <td>
-                <div class="sanction-main">Phạt 10% – 30% giá bìa (phí phục chế)</div>
+                <div class="sanction-main">Bồi thường 20% đơn giá sách</div>
                 <div class="sanction-desc">Áp dụng: rách mép giấy nhỏ, bong gáy mỏng, viết vẽ bằng bút chì có thể tẩy sạch được</div>
               </td>
               <td>
@@ -209,12 +200,12 @@
                 </span>
               </td>
               <td>
-                <div class="sanction-main">Đền sách mới + phí kỹ thuật HOẶC đền 100%–200% giá trị</div>
-                <div class="sanction-desc">Phí kỹ thuật dán nhãn & dập mã vạch: 20.000đ; Sách quý/ngừng in đền 200% đơn giá gốc trong CSDL</div>
+                <div class="sanction-main">Bồi thường 100% đơn giá + 20.000đ phí kỹ thuật/quyển</div>
+                <div class="sanction-desc">Áp dụng cho mất sách và hư hỏng nặng; tài khoản bị khóa toàn bộ khi còn công nợ.</div>
               </td>
               <td>
                 <span class="account-badge account-badge--unlock-comp">
-                  <i class="fas fa-key" aria-hidden="true"></i> Mở khóa sau khi hoàn tất đền bù
+                  <i class="fas fa-lock" aria-hidden="true"></i> Khóa đến khi thủ thư xác nhận đã thu
                 </span>
               </td>
             </tr>
@@ -244,9 +235,10 @@
           </tbody>
         </table>
       </div>
-    </div>
+    </details>
 
-    <!-- 3 Real-life Calculation Examples for Reader Transparency -->
+    <details class="rules-card examples-details">
+      <summary class="rules-card-head"><div class="rules-card-title"><i class="fas fa-calculator" aria-hidden="true"></i><span>Ví dụ tính phí</span></div><span class="rules-card-tag">Mở để xem</span></summary>
     <div class="calc-examples-grid">
       <div class="calc-card">
         <div class="calc-card-title">
@@ -263,7 +255,7 @@
           <span>Ví dụ 2: Sách bị rách mép nhẹ</span>
         </div>
         <div class="calc-formula">Sách "Dế Mèn Phiêu Lưu Ký" (giá bìa 50.000đ) bị rách góc trang (20%):</div>
-        <div class="calc-result">Phí phục chế: 50.000đ × 20% = <strong>10.000 VNĐ</strong></div>
+        <div class="calc-result">Bồi thường phục chế: 50.000đ × 20% = <strong>10.000 VNĐ</strong></div>
       </div>
 
       <div class="calc-card">
@@ -272,9 +264,10 @@
           <span>Ví dụ 3: Làm mất sách giáo trình</span>
         </div>
         <div class="calc-formula">Làm mất sách "Lập trình Web" (giá gốc 85.000đ, sách đã ngừng in):</div>
-        <div class="calc-result">Đền bù sách ngừng in (200%): 85.000đ × 2 = <strong>170.000 VNĐ</strong></div>
+        <div class="calc-result">Bồi thường: 85.000đ + 20.000đ phí kỹ thuật = <strong>105.000 VNĐ</strong></div>
       </div>
     </div>
+    </details>
 
     <!-- Notice & PDF Download Banner -->
     <div class="notice-banner">
@@ -285,7 +278,7 @@
         <div>
           <div class="notice-title">Minh bạch tài chính & Xuất biên lai nộp phạt PDF</div>
           <div class="notice-desc">
-            Khi nộp phạt hoặc bồi thường tại quầy, thủ thư sẽ cấp biên nhận hoặc bạn có thể tải file PDF biên lai nộp phạt ngay tại trang Lịch sử mượn.
+            Khoản phí được ghi trên phiếu trả. Liên hệ thủ thư để thanh toán và mở khóa tài khoản.
           </div>
         </div>
       </div>

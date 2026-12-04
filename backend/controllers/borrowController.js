@@ -96,6 +96,17 @@ const createBorrowRequest = async (req, res) => {
     if (req.userType !== 'reader') {
       return res.status(403).json({ message: 'Chỉ độc giả mới có thể yêu cầu mượn sách' });
     }
+
+    const reader = await DocGia.findOne({ maDocGia: req.user.maDocGia }).lean();
+    if (reader?.isLocked && reader.lockType === 'borrow_locked') {
+      const reasonText = reader.lockReason ? `: ${reader.lockReason}` : '';
+      const lockTypeLabel = reader.lockType === 'account_locked' ? 'Khóa toàn bộ tài khoản' : 'Khóa quyền mượn sách';
+      return res.status(403).json({
+        code: reader.lockType === 'account_locked' ? 'ACCOUNT_LOCKED' : 'BORROW_LOCKED',
+        message: `Tài khoản của bạn đang ở chế tài [${lockTypeLabel}]${reasonText}. Vui lòng liên hệ thủ thư để được mở khóa.`
+      });
+    }
+
     const { chiTiet, ngayMuon: customNgayMuon, ngayTra: customNgayTra } = req.body;
     if (!chiTiet || !Array.isArray(chiTiet) || chiTiet.length === 0) {
       return res.status(400).json({ message: 'Danh sách sách mượn không hợp lệ' });
@@ -206,7 +217,7 @@ const requestBorrowReturn = async (req, res) => {
 
 const updateBorrowRequest = async (req, res) => {
   try {
-    const { trangThai } = req.body;
+    const { trangThai, tinhTrangSach = {} } = req.body;
     const maPhieuMuon = Number(req.params.maPhieuMuon);
     const maDocGia = Number(req.params.maDocGia);
 
@@ -218,6 +229,7 @@ const updateBorrowRequest = async (req, res) => {
     if (!request) {
       return res.status(404).json({ message: 'Không tìm thấy phiếu mượn' });
     }
+    const adjustedQuantities = [];
 
     const allowed = request.trangThai === 'Chờ duyệt'
       ? ['Đang mượn', 'Từ chối']
@@ -229,29 +241,60 @@ const updateBorrowRequest = async (req, res) => {
 
     if (trangThai === 'Đang mượn') {
       const outstandingCopies = await getOutstandingCopies(maDocGia);
-      const requestedCopies = sumCopyQuantity(request.chiTiet || []);
       if (outstandingCopies > MAX_BORROW_COPIES) {
         return res.status(409).json({
           message: `Không thể duyệt: độc giả đang có hơn hạn mức ${MAX_BORROW_COPIES} quyển`,
         });
       }
 
-      // Kiểm tra và trừ tồn kho sách nguyên tử
+      // Use the available stock for each title, so a request for 5 copies can
+      // still be approved for 2 when only 2 copies remain.
+      const approvedItems = [];
       for (const item of request.chiTiet) {
         const book = await Sach.findOne({ maSach: item.maSach });
-        if (!book || book.soLuongHienCo < item.soLuongSachMuon) {
-          return res.status(400).json({
-            message: `Sách "${item.tenSach || item.maSach}" không đủ số lượng tồn kho để duyệt!`,
+        const requestedQuantity = Number(item.soLuongSachMuon || 1);
+        const availableQuantity = Math.max(0, Number(book?.soLuongHienCo || 0));
+        const approvedQuantity = Math.min(requestedQuantity, availableQuantity);
+
+        if (approvedQuantity > 0) {
+          approvedItems.push({ item, approvedQuantity });
+        }
+        if (approvedQuantity < requestedQuantity) {
+          adjustedQuantities.push({
+            maSach: item.maSach,
+            tenSach: book?.tenSach || item.tenSach || `Sách #${item.maSach}`,
+            requested: requestedQuantity,
+            approved: approvedQuantity,
           });
         }
       }
 
-      for (const item of request.chiTiet) {
-        await Sach.findOneAndUpdate(
-          { maSach: item.maSach },
-          { $inc: { soLuongHienCo: -item.soLuongSachMuon } }
-        );
+      if (approvedItems.length === 0) {
+        return res.status(409).json({ message: 'Hiện không còn sách trong phiếu để duyệt.' });
       }
+
+      // Recheck stock atomically to avoid approving more copies than remain.
+      const reservedItems = [];
+      for (const entry of approvedItems) {
+        const reservedBook = await Sach.findOneAndUpdate(
+          { maSach: entry.item.maSach, soLuongHienCo: { $gte: entry.approvedQuantity } },
+          { $inc: { soLuongHienCo: -entry.approvedQuantity } },
+          { new: true }
+        );
+        if (!reservedBook) {
+          await Promise.all(reservedItems.map(({ item, quantity }) =>
+            Sach.findOneAndUpdate({ maSach: item.maSach }, { $inc: { soLuongHienCo: quantity } })
+          ));
+          return res.status(409).json({ message: 'Tồn kho vừa thay đổi. Vui lòng tải lại danh sách rồi duyệt lại.' });
+        }
+        reservedItems.push({ item: entry.item, quantity: entry.approvedQuantity });
+      }
+
+      request.chiTiet = approvedItems.map(({ item, approvedQuantity }) => {
+        item.soLuongSachMuon = approvedQuantity;
+        return item;
+      });
+      request.dieuChinhSoLuong = adjustedQuantities;
 
       const borrowedAt = new Date();
       request.ngayMuon = borrowedAt;
@@ -267,15 +310,28 @@ const updateBorrowRequest = async (req, res) => {
       const diffTime = now.getTime() - dueDate.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
+      let totalDebt = 0;
       for (const item of request.chiTiet) {
-        await Sach.findOneAndUpdate(
-          { maSach: item.maSach },
-          { $inc: { soLuongHienCo: item.soLuongSachMuon } }
-        );
+        const condition = tinhTrangSach[item.maSach] || 'nguyen_ven';
+        if (!['nguyen_ven', 'hu_hong_nhe', 'hu_hong_nang', 'mat'].includes(condition)) {
+          return res.status(400).json({ message: `Tình trạng sách #${item.maSach} không hợp lệ` });
+        }
+        const book = await Sach.findOne({ maSach: item.maSach });
+        if (!book) return res.status(404).json({ message: `Không tìm thấy sách #${item.maSach}` });
+        const quantity = Number(item.soLuongSachMuon || 1);
+        if (condition !== 'mat') {
+          await Sach.findOneAndUpdate({ maSach: item.maSach }, { $inc: { soLuongHienCo: quantity } });
+        }
 
         const lastReturn = await PhieuTra.findOne().sort({ maPhieuTra: -1 });
         const nextMaPhieuTra = (lastReturn?.maPhieuTra || 0) + 1;
-        const tienPhat = diffDays > 0 ? diffDays * (DAILY_OVERDUE_FINE || 2000) * item.soLuongSachMuon : 0;
+        const tienPhat = diffDays > 0 ? diffDays * (DAILY_OVERDUE_FINE || 2000) * quantity : 0;
+        const tienBoiThuong = condition === 'hu_hong_nhe'
+          ? Math.round(Number(book.donGia || 0) * 0.2) * quantity
+          : ['hu_hong_nang', 'mat'].includes(condition)
+            ? (Number(book.donGia || 0) + 20000) * quantity
+            : 0;
+        totalDebt += tienPhat + tienBoiThuong;
 
         await PhieuTra.create({
           maPhieuTra: nextMaPhieuTra,
@@ -284,6 +340,15 @@ const updateBorrowRequest = async (req, res) => {
           maChiTietPM: item.maChiTietPM || 1,
           ngayTraSach: now,
           tienPhat,
+          tinhTrangSach: condition,
+          tienBoiThuong,
+          daThanhToan: false,
+        });
+      }
+      if (totalDebt > 0) {
+        await DocGia.findOneAndUpdate({ maDocGia }, {
+          $inc: { noBoiThuong: totalDebt },
+          $set: { isLocked: true, lockType: 'account_locked', lockReason: 'Còn khoản phạt/bồi thường chưa thanh toán' },
         });
       }
     }
@@ -292,6 +357,7 @@ const updateBorrowRequest = async (req, res) => {
     await request.save();
 
     const responseLoan = await enrichLoan(request.toObject());
+    if (trangThai === 'Đang mượn') responseLoan.adjustedQuantities = adjustedQuantities;
     res.json(responseLoan);
   } catch (error) {
     logger.error('Error updating borrow request', { message: error.message });
@@ -315,6 +381,7 @@ const exportBorrowSlip = async (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="phieu_muon_${maPhieuMuon}.pdf"`);
     doc.pipe(res);
 
+    doc.font(path.join(__dirname, '../fonts/Roboto-Regular.ttf'));
     doc.fontSize(20).text('THƯ VIỆN ĐẠI HỌC CẦN THƠ', { align: 'center' });
     doc.fontSize(16).text('PHIẾU MƯỢN SÁCH', { align: 'center' });
     doc.moveDown();
@@ -350,6 +417,7 @@ const exportReturnSlip = async (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="phieu_tra_${maPhieuTra}.pdf"`);
     doc.pipe(res);
 
+    doc.font(path.join(__dirname, '../fonts/Roboto-Regular.ttf'));
     doc.fontSize(20).text('THƯ VIỆN ĐẠI HỌC CẦN THƠ', { align: 'center' });
     doc.fontSize(16).text('PHIẾU TRẢ SÁCH', { align: 'center' });
     doc.moveDown();

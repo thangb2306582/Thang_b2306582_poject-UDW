@@ -45,6 +45,9 @@ api.interceptors.response.use(
 
   // Nếu có lỗi trong phản hồi (ví dụ: lỗi 401 Unauthorized)
   error => {
+    if (error.response?.status === 403 && error.response?.data?.code === 'ACCOUNT_LOCKED') {
+      error.message = 'Tài khoản của bạn bị khóa do vi phạm quy định của thư viện. Vui lòng liên hệ thư viện để trao đổi và nộp phạt trước khi tiếp tục sử dụng thư viện trực tuyến.';
+    }
     if (error.response?.status === 401) {
       // Nếu lỗi là 401 (không có quyền, token sai hoặc hết hạn):
       // - Đăng xuất người dùng (xóa token, user...)

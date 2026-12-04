@@ -10,6 +10,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed:mongo": "node seeders/mongo-seed.js",
+    "seed:demo": "node seeders/demo-seed.js",
+    "demo:copy-books": "node seeders/copy-books-to-demo.js",
     "test": "node --test"
   },
   "dependencies": {

@@ -5,6 +5,7 @@ const { auth, adminAuth } = require('../middlewares/authMiddleware.js');
 const upload = require('../config/multer.js'); // Import multer configuration
 const {
   getAllBooks,
+  getTopBorrowedBooks,
   createBook,
   updateBook,
   deleteBook,
@@ -13,6 +14,7 @@ const {
 
 // Routes công khai
 router.get('/', getAllBooks);
+router.get('/top-borrowed', getTopBorrowedBooks);
 router.get('/:maSach/:maTacGia/:maTheLoai', getBookById);
 
 // Routes yêu cầu quyền admin

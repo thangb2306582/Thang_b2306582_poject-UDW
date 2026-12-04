@@ -274,6 +274,7 @@
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { loadReaderBorrowCart } from '@/utils/readerBorrowCart';
 import HomePage     from '@/components/reader/HomePage.vue';
 import BookList     from '@/components/reader/BookList.vue';
 import PublisherList from '@/components/reader/PublisherList.vue';
@@ -311,7 +312,7 @@ export default {
 
     const updateCartCount = () => {
       try {
-        const cart = JSON.parse(localStorage.getItem('readerBorrowCart') || '[]');
+        const cart = loadReaderBorrowCart(currentUser.value);
         cartCount.value = cart.reduce((sum, item) => sum + (Number(item.soLuongSachMuon) || 0), 0);
       } catch (e) {
         cartCount.value = 0;

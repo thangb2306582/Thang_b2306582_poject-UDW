@@ -61,8 +61,8 @@
     <div v-else class="card-grid">
       <div v-for="author in authors" :key="author.maTacGia" class="info-card">
         <div class="info-card__top">
-          <div class="card-icon-box">
-            <i class="fas fa-feather-alt" aria-hidden="true"></i>
+          <div class="card-icon-box author-monogram" role="img" :aria-label="`Ký hiệu tên tác giả ${author.tenTacGia}`">
+            <span>{{ authorInitials(author.tenTacGia) }}</span>
           </div>
           <span class="badge-code">Mã: {{ author.maTacGia }}</span>
         </div>
@@ -196,6 +196,13 @@ export default {
       return allBooks.value.filter(book => book.maTacGia === authorId).length;
     };
 
+    const authorInitials = (authorName = '') => {
+      const words = authorName.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return 'TG';
+      return (words.length > 1 ? `${words[0][0]}${words[words.length - 1][0]}` : words[0].slice(0, 2))
+        .toLocaleUpperCase('vi');
+    };
+
     const formatCurrency = (value) => {
       if (!value) return '—';
       return new Intl.NumberFormat('vi-VN', {
@@ -242,6 +249,7 @@ export default {
       showAuthorBooks,
       closeBooksModal,
       getAuthorBookCount,
+      authorInitials,
       formatCurrency,
       clearError,
       fetchData
@@ -475,6 +483,8 @@ export default {
   font-size: 1.1rem;
   box-shadow: 0 4px 10px rgba(30, 107, 83, 0.22);
 }
+.author-monogram { border-radius:50%; background:#e9f1ec; color:#285b47; border:1px solid #d4e3d8; box-shadow:none; }
+.author-monogram span { font-family:Georgia,serif; font-size:.86rem; font-weight:700; letter-spacing:.02em; }
 .badge-code {
   font-size: 0.74rem;
   font-weight: 700;

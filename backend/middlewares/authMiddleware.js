@@ -28,6 +28,13 @@ const auth = async (req, res, next) => {
       return res.status(401).json({ error: 'Người dùng không tồn tại' });
     }
 
+    if (req.userType === 'reader' && user.isLocked && user.lockType === 'account_locked') {
+      return res.status(403).json({
+        error: `Tài khoản của bạn đã bị khóa do: ${user.lockReason || 'Vi phạm điều khoản mượn trả thư viện'}. Vui lòng liên hệ thủ thư để giải quyết.`,
+        code: 'ACCOUNT_LOCKED',
+      });
+    }
+
     req.token = token;
     req.user = user;
     logger.info('User authenticated', { userId: decoded.id, userType: req.userType });

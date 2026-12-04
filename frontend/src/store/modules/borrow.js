@@ -96,11 +96,11 @@ export default {
       }
     },
 
-    async updateBorrowStatus({ commit }, { maPhieuMuon, maDocGia, status }) {
+    async updateBorrowStatus({ commit }, { maPhieuMuon, maDocGia, status, tinhTrangSach }) {
       commit('SET_LOADING', true);
       try {
         const path = [maPhieuMuon, maDocGia].map(encodeURIComponent).join('/');
-        const response = await api.put(`/muonsach/admin/requests/${path}`, { trangThai: status });
+        const response = await api.put(`/muonsach/admin/requests/${path}`, { trangThai: status, tinhTrangSach });
         return response.data;
       } catch (error) {
         commit('SET_ERROR', error.response?.data?.message || 'Có lỗi xảy ra');

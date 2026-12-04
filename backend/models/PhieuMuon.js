@@ -19,6 +19,12 @@ const PhieuMuonSchema = new mongoose.Schema({
     default: 'Chờ duyệt',
   },
   yeuCauTraAt: { type: Date, default: null },
+  dieuChinhSoLuong: [{
+    maSach: { type: Number, required: true },
+    tenSach: { type: String, default: '' },
+    requested: { type: Number, required: true },
+    approved: { type: Number, required: true },
+  }],
   chiTiet: [ChiTietItemSchema],
 }, {
   timestamps: true,

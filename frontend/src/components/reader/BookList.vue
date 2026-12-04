@@ -484,6 +484,7 @@ import { ref, onMounted, computed, watch, inject } from 'vue';
 import { useStore } from 'vuex';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { showError } from '@/utils/notifications';
+import { getReaderBorrowCartKey, loadReaderBorrowCart } from '@/utils/readerBorrowCart';
 
 const DEFAULT_BOOK_IMG = '/uploads/default-book.jpg';
 
@@ -512,9 +513,11 @@ export default {
     const itemsPerPage = ref(12);
 
     // Cart & Modal state
-    const borrowCart = ref(JSON.parse(localStorage.getItem('readerBorrowCart') || '[]'));
+    const currentUser = store.getters['auth/currentUser'];
+    const borrowCartKey = getReaderBorrowCartKey(currentUser);
+    const borrowCart = ref(loadReaderBorrowCart(currentUser));
     watch(borrowCart, (val) => {
-      localStorage.setItem('readerBorrowCart', JSON.stringify(val));
+      localStorage.setItem(borrowCartKey, JSON.stringify(val));
       window.dispatchEvent(new Event('storage'));
     }, { deep: true });
     const showConfirmModal = ref(false);

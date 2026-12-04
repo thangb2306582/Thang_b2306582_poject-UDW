@@ -30,7 +30,9 @@ const loginStaff = async (req, res) => {
       return res.status(400).json({ error: 'Vui lòng nhập tên đăng nhập và mật khẩu' });
     }
 
-    const nhanvien = await NhanVien.findOne({ hoTenNV: hoTenNV.trim() });
+    const username = hoTenNV.trim();
+    const escapedUsername = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const nhanvien = await NhanVien.findOne({ hoTenNV: new RegExp(`^${escapedUsername}$`, 'i') });
     if (!nhanvien) {
       return res.status(401).json({ error: 'Tên nhân viên không tồn tại' });
     }
@@ -66,6 +68,12 @@ const loginReader = async (req, res) => {
     const isMatch = await bcrypt.compare(password, docgia.password);
     if (!isMatch) {
       return res.status(400).json({ error: 'Email hoặc mật khẩu không chính xác' });
+    }
+
+    if (docgia.isLocked && docgia.lockType === 'account_locked') {
+      return res.status(403).json({
+        error: `Tài khoản của bạn đã bị khóa do: ${docgia.lockReason || 'Vi phạm điều khoản mượn trả thư viện'}. Vui lòng liên hệ thủ thư để giải quyết.`
+      });
     }
 
     const token = generateToken(docgia, 'reader');

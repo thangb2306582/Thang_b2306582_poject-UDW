@@ -66,8 +66,8 @@
     <div v-else class="card-grid">
       <div v-for="publisher in publishers" :key="publisher.maNXB" class="info-card">
         <div class="info-card__top">
-          <div class="card-icon-box">
-            <i class="fas fa-building" aria-hidden="true"></i>
+          <div class="card-icon-box publisher-mark" role="img" :aria-label="`Ký hiệu ${publisher.tenNXB}`">
+            <span>{{ publisherMonogram(publisher.tenNXB) }}</span>
           </div>
           <span class="badge-code">Mã: {{ publisher.maNXB }}</span>
         </div>
@@ -211,6 +211,16 @@ export default {
       return allBooks.value.filter(book => book.maNXB === publisherId).length;
     };
 
+    const publisherMonogram = (publisherName = '') => {
+      const name = publisherName.replace(/^nhà xuất bản\s*|^nxb\s*/i, '').trim();
+      const lowerName = name.toLocaleLowerCase('vi');
+      if (lowerName.includes('trẻ')) return 'TRẺ';
+      if (lowerName.includes('kim đồng')) return 'KĐ';
+      if (lowerName.includes('giáo dục')) return 'GD';
+      if (lowerName.includes('tổng hợp')) return 'TH';
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toLocaleUpperCase('vi') || 'NXB';
+    };
+
     const formatCurrency = (value) => {
       if (value === undefined || value === null) return '—';
       return new Intl.NumberFormat('vi-VN', {
@@ -259,6 +269,7 @@ export default {
       showPublisherBooks,
       closeBooksModal,
       getPublisherBookCount,
+      publisherMonogram,
       formatCurrency
     };
   }
@@ -490,6 +501,8 @@ export default {
   font-size: 1.1rem;
   box-shadow: 0 4px 10px rgba(30, 107, 83, 0.22);
 }
+.publisher-mark { background:#f4f1e8; color:#5a4b32; border:1px solid #e8dfca; box-shadow:none; }
+.publisher-mark span { font-family:Georgia,serif; font-size:.72rem; font-weight:800; letter-spacing:-.03em; }
 .badge-code {
   font-size: 0.74rem;
   font-weight: 700;

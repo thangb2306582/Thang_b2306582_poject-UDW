@@ -122,7 +122,7 @@
         <div class="section-bar">
           <h2 class="section-title-bold">
             <i class="fas fa-fire" style="color: #f97316;" aria-hidden="true"></i>
-            <span>Đầu sách nổi bật độc giả quan tâm nhất</span>
+            <span>Top 3 sách được mượn nhiều nhất</span>
           </h2>
           <a href="#" class="section-link" @click.prevent="goTo('BookList')">
             <span>Xem tất cả kho sách</span>
@@ -130,67 +130,28 @@
           </a>
         </div>
 
-        <div class="books-slider-grid">
-          <!-- Book 1 -->
-          <div class="featured-book-item">
+        <div v-if="topBorrowedBooks.length" class="books-slider-grid">
+          <div v-for="book in topBorrowedBooks" :key="book.maSach" class="featured-book-item">
             <div class="featured-cover">
-              <img :src="cleanCodeImg" alt="Clean Code: Mã Sạch" />
+              <img :src="bookImage(book)" :alt="book.tenSach" />
             </div>
             <div class="featured-details">
               <div>
-                <span class="book-cat-tag">Công nghệ</span>
-                <h3 class="book-title-item">Clean Code: Mã Sạch</h3>
-                <p class="book-author-item">Robert C. Martin</p>
+                <span class="book-cat-tag">{{ book.TheLoai?.tenTheLoai || 'Sách' }}</span>
+                <h3 class="book-title-item">{{ book.tenSach }}</h3>
+                <p class="book-author-item">{{ book.TacGia?.tenTacGia || 'Chưa cập nhật tác giả' }}</p>
               </div>
               <div class="book-action-row">
-                <span class="book-stock-tag">🟢 Sẵn sàng mượn</span>
-                <button class="btn-quick-borrow" @click="quickBorrow('Clean Code')">
+                <span class="book-stock-tag">🔥 {{ book.totalBorrowed }} lượt mượn</span>
+                <button class="btn-quick-borrow" @click="quickBorrow(book.tenSach)">
                   <i class="fas fa-plus me-1" aria-hidden="true"></i>Mượn ngay
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Book 2 -->
-          <div class="featured-book-item">
-            <div class="featured-cover">
-              <img :src="dacNhanTamImg" alt="Đắc Nhân Tâm" />
-            </div>
-            <div class="featured-details">
-              <div>
-                <span class="book-cat-tag" style="color: #d97706; background: rgba(217,119,6,0.1);">Kỹ năng</span>
-                <h3 class="book-title-item">Đắc Nhân Tâm</h3>
-                <p class="book-author-item">Dale Carnegie</p>
-              </div>
-              <div class="book-action-row">
-                <span class="book-stock-tag">🟢 Sẵn sàng mượn</span>
-                <button class="btn-quick-borrow" @click="quickBorrow('Đắc Nhân Tâm')">
-                  <i class="fas fa-plus me-1" aria-hidden="true"></i>Mượn ngay
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Book 3 -->
-          <div class="featured-book-item">
-            <div class="featured-cover">
-              <img :src="nghiGiauImg" alt="Nghĩ Giàu & Làm Giàu" />
-            </div>
-            <div class="featured-details">
-              <div>
-                <span class="book-cat-tag" style="color: #0e7490; background: rgba(14,116,144,0.1);">Kinh tế</span>
-                <h3 class="book-title-item">Nghĩ Giàu & Làm Giàu</h3>
-                <p class="book-author-item">Napoleon Hill</p>
-              </div>
-              <div class="book-action-row">
-                <span class="book-stock-tag">🟢 Sẵn sàng mượn</span>
-                <button class="btn-quick-borrow" @click="quickBorrow('Nghĩ Giàu & Làm Giàu')">
-                  <i class="fas fa-plus me-1" aria-hidden="true"></i>Mượn ngay
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
+        <div v-else class="text-muted py-3">Chưa có dữ liệu mượn sách để xếp hạng.</div>
       </div>
 
       <!-- ── QUICK GUIDES ROW ── -->
@@ -235,6 +196,7 @@ import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import cleanCodeImg from '@/assets/books/clean-code.jpg';
 import dacNhanTamImg from '@/assets/books/dac-nhan-tam.jpg';
 import nghiGiauImg from '@/assets/books/nghi-giau-lam-giau.jpg';
+import api from '@/services/api';
 
 export default {
   name: 'HomePage',
@@ -247,6 +209,7 @@ export default {
     const error = ref(null);
     const searchQuery = ref('');
     const navigateToTab = inject('navigateToTab', null);
+    const topBorrowedBooks = ref([]);
 
     const currentUser = computed(() => store.getters['auth/currentUser']);
     const currentUserName = computed(() => (
@@ -273,6 +236,7 @@ export default {
           store.dispatch('publisher/fetchPublishers'),
           store.dispatch('borrow/fetchBorrowHistory'),
           store.dispatch('author/fetchAuthors')
+          ,api.get('/sach/top-borrowed').then(({ data }) => { topBorrowedBooks.value = data; })
         ]);
       } catch (err) {
         error.value = err.response?.data?.message || err.message || 'Lỗi khi tải dữ liệu trang chủ';
@@ -303,6 +267,13 @@ export default {
       }
       goTo('BookList');
     };
+    const bookImage = book => {
+      const imagePath = book?.imagePath;
+      if (!imagePath) return `${import.meta.env.VITE_API_IMAGE_URL || 'http://localhost:5050'}/uploads/default-book.jpg`;
+      if (/^https?:\/\//i.test(imagePath)) return imagePath;
+      const apiRoot = (import.meta.env.VITE_API_IMAGE_URL || 'http://localhost:5050').replace(/\/$/, '');
+      return `${apiRoot}/${imagePath.replace(/^\/+/, '')}`;
+    };
 
     onMounted(loadData);
 
@@ -313,6 +284,8 @@ export default {
       currentUser,
       currentUserName,
       availableQuota,
+      topBorrowedBooks,
+      bookImage,
       totalBooks,
       totalPublishers,
       approvedBooks,

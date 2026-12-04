@@ -124,7 +124,7 @@
 
           <!-- Floating Badges -->
           <div class="floating-badge badge-stock">
-            <span class="badge-dot"></span> Sách có nhiều lượt mượn nhất.
+            <span class="badge-dot"></span>Top 3 cuốn sách được đánh giá cao nhất.
           </div>
 
           <div class="floating-badge badge-rating">

@@ -39,6 +39,18 @@
       <button @click="successMessage = ''" class="success-alert__close" aria-label="Đóng">×</button>
     </div>
 
+    <section v-if="quantityAdjustmentNotifications.length" class="quantity-notification" role="status" aria-live="polite">
+      <h2><i class="fas fa-circle-info" aria-hidden="true"></i> Thông báo từ thư viện</h2>
+      <div v-for="request in quantityAdjustmentNotifications" :key="request.maPhieuMuon" class="quantity-notification__request">
+        <strong>Phiếu #PM{{ request.maPhieuMuon }} được duyệt theo tồn kho hiện có:</strong>
+        <ul>
+          <li v-for="adjustment in request.dieuChinhSoLuong" :key="adjustment.maSach">
+            {{ adjustment.tenSach }}: yêu cầu {{ adjustment.requested }}, được mượn {{ adjustment.approved }} quyển.
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- 3 STATS CARDS (Concept 1: Quota & Fine Glassmorphism Overview) -->
     <div class="stats-row">
       <!-- Card 1: Outstanding Books -->
@@ -274,23 +286,25 @@
                       <i class="fas fa-check" aria-hidden="true"></i>
                       Đã hoàn tất trả
                     </span>
-                    <span
-                      v-if="hasReturns(request) && getTotalFine(request) > 0"
-                      class="fine-tag-badge ms-1"
-                      :title="'Phí phạt: ' + formatCurrency(getTotalFine(request))"
-                    >
-                      Phạt {{ formatCurrency(getTotalFine(request)) }}
-                    </span>
                   </div>
                 </div>
               </td>
 
               <!-- Status Badge -->
               <td>
-                <span class="status-badge" :class="getStatusBadgeClass(request.trangThaiHienThi || request.trangThai)">
-                  <i :class="getStatusIconClass(request.trangThaiHienThi || request.trangThai)" aria-hidden="true"></i>
-                  <span>{{ request.trangThaiHienThi || request.trangThai }}</span>
-                </span>
+                <div class="status-cell">
+                  <span class="status-badge" :class="getStatusBadgeClass(request.trangThaiHienThi || request.trangThai)">
+                    <i :class="getStatusIconClass(request.trangThaiHienThi || request.trangThai)" aria-hidden="true"></i>
+                    <span>{{ request.trangThaiHienThi || request.trangThai }}</span>
+                  </span>
+                  <span
+                    v-if="getDisplayedFine(request) > 0"
+                    class="fine-tag-badge"
+                    :title="`Tiền phạt tạm tính: ${formatCurrency(getDisplayedFine(request))}`"
+                  >
+                    Tiền phạt: {{ formatCurrency(getDisplayedFine(request)) }}
+                  </span>
+                </div>
               </td>
 
               <!-- Action Buttons -->
@@ -364,14 +378,17 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useStore } from 'vuex';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { showError } from '@/utils/notifications';
 import api from '@/services/api';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050';
-const DEFAULT_BOOK_IMG = '/uploads/sach/default-book.png';
+const IMAGE_BASE_URL = (
+  import.meta.env.VITE_API_IMAGE_URL
+  || (import.meta.env.VITE_API_URL || 'http://localhost:5050').replace(/\/api\/?$/, '')
+).replace(/\/+$/, '');
+const DEFAULT_BOOK_IMG = 'uploads/default-book.jpg';
 
 export default {
   name: 'BorrowHistory',
@@ -384,8 +401,12 @@ export default {
     const error = ref(null);
     const successMessage = ref('');
     const searchTerm = ref('');
+    let historyInitialized = false;
 
     const borrowHistory = computed(() => store.getters['borrow/borrowHistory'] || []);
+    const quantityAdjustmentNotifications = computed(() => borrowHistory.value
+      .filter(request => request.dieuChinhSoLuong?.length)
+      .slice(0, 3));
 
     const outstandingCopies = computed(() => borrowHistory.value
       .filter(request => ['Chờ duyệt', 'Đang mượn'].includes(request.trangThai))
@@ -409,9 +430,22 @@ export default {
     const getTotalFine = (request) => getReturns(request).reduce(
       (total, { returnRow }) => total + Number(returnRow.tienPhat || 0), 0
     );
+    const isEstimatedFine = (request) => request.trangThai === 'Đang mượn'
+      && getRemainingDays(request.ngayTra) < 0;
+    const getDisplayedFine = (request) => {
+      if (!isEstimatedFine(request)) return 0;
+      const overdueDays = Math.abs(getRemainingDays(request.ngayTra));
+      const borrowedCopies = (request.ChiTietPhieuMuons || []).reduce(
+        (total, detail) => total + Number(detail.soLuongSachMuon || 1), 0
+      );
+      return overdueDays * borrowedCopies * 2000;
+    };
 
     const totalFines = computed(() => {
-      return borrowHistory.value.reduce((total, req) => total + getTotalFine(req), 0);
+      return borrowHistory.value.reduce(
+        (total, req) => total + getTotalFine(req) + getDisplayedFine(req),
+        0
+      );
     });
 
     const countAll = computed(() => borrowHistory.value.length);
@@ -477,13 +511,14 @@ export default {
     };
 
     const getImageUrl = (imagePath) => {
-      if (!imagePath) return `${API_URL}/${DEFAULT_BOOK_IMG.replace(/^\//, '')}`;
+      if (!imagePath) return `${IMAGE_BASE_URL}/${DEFAULT_BOOK_IMG}`;
       if (imagePath.startsWith('http')) return imagePath;
-      return `${API_URL}/${imagePath.replace(/^\//, '')}`;
+      return `${IMAGE_BASE_URL}/${imagePath.replace(/^\/+/, '')}`;
     };
 
     const onImgError = (e) => {
-      e.target.src = `${API_URL}/${DEFAULT_BOOK_IMG.replace(/^\//, '')}`;
+      const fallbackUrl = `${IMAGE_BASE_URL}/${DEFAULT_BOOK_IMG}`;
+      if (e.target.src !== fallbackUrl) e.target.src = fallbackUrl;
     };
 
     const getStatusBadgeClass = (status) => {
@@ -515,6 +550,7 @@ export default {
       error.value = null;
       try {
         await store.dispatch('borrow/fetchBorrowHistory');
+        historyInitialized = true;
         return true;
       } catch (err) {
         error.value = err.response?.data?.message || err.message || 'Có lỗi khi tải lịch sử mượn sách';
@@ -606,7 +642,33 @@ export default {
       store.commit('borrow/CLEAR_ERROR');
     };
 
-    onMounted(fetchHistory);
+    let historyRefreshTimer;
+    onMounted(() => {
+      fetchHistory();
+      historyRefreshTimer = window.setInterval(async () => {
+        if (document.hidden || !historyInitialized) return;
+        const pendingIds = new Set(borrowHistory.value
+          .filter(request => request.trangThai === 'Chờ duyệt')
+          .map(request => String(request.maPhieuMuon)));
+        try {
+          await store.dispatch('borrow/fetchBorrowHistory');
+          const newlyAdjusted = borrowHistory.value.find(request =>
+            pendingIds.has(String(request.maPhieuMuon)) &&
+            request.trangThai === 'Đang mượn' &&
+            request.dieuChinhSoLuong?.length
+          );
+          if (newlyAdjusted) {
+            const summary = newlyAdjusted.dieuChinhSoLuong
+              .map(item => `${item.tenSach}: ${item.approved}/${item.requested} quyển`)
+              .join(', ');
+            successMessage.value = `Thư viện đã duyệt phiếu #PM${newlyAdjusted.maPhieuMuon} theo tồn kho hiện có. ${summary}.`;
+          }
+        } catch (_) {
+          // Keep the current history visible if a background refresh fails.
+        }
+      }, 15000);
+    });
+    onBeforeUnmount(() => window.clearInterval(historyRefreshTimer));
 
     return {
       currentTab,
@@ -616,6 +678,7 @@ export default {
       error,
       successMessage,
       searchTerm,
+      quantityAdjustmentNotifications,
       outstandingCopies,
       remainingCopies,
       quotaPercent,
@@ -635,6 +698,8 @@ export default {
       firstReturn,
       firstPenalizedReturn,
       getTotalFine,
+      getDisplayedFine,
+      isEstimatedFine,
       getStatusBadgeClass,
       getStatusIconClass,
       getImageUrl,
@@ -1135,6 +1200,12 @@ export default {
   background: #fee2e2;
   color: #dc2626;
 }
+.status-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
 /* Status Badges */
 .status-badge {
@@ -1261,4 +1332,10 @@ export default {
   color: #647b71;
   margin: 0;
 }
+.quantity-notification { margin: 0 0 1rem; padding: 14px 16px; border: 1px solid #b8e1cd; border-left: 4px solid #20a477; border-radius: 12px; background: #effaf4; color: #176b4c; }
+.quantity-notification h2 { margin: 0 0 8px; font-size: .95rem; font-weight: 800; }
+.quantity-notification h2 i { margin-right: 7px; }
+.quantity-notification__request + .quantity-notification__request { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d5ebdf; }
+.quantity-notification__request strong { font-size: .82rem; }
+.quantity-notification__request ul { margin: 5px 0 0; padding-left: 1.2rem; color: #4d6f60; font-size: .78rem; }
 </style>

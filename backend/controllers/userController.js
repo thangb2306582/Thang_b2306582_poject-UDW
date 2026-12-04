@@ -1,5 +1,5 @@
 // backend/controllers/userController.js
-const { DocGia, NhanVien, PhieuMuon, Sach } = require('../models');
+const { DocGia, NhanVien, PhieuMuon, PhieuTra, Sach } = require('../models');
 const validator = require('validator');
 const logger = require('../src/logger');
 
@@ -51,6 +51,25 @@ const getReaderById = async (req, res) => {
   } catch (error) {
     logger.error('Error fetching reader by ID', { error: error.message });
     res.status(500).json({ error: 'Lỗi server khi lấy thông tin độc giả' });
+  }
+};
+
+const updateReaderByAdmin = async (req, res) => {
+  try {
+    const maDocGia = Number(req.params.id);
+    const { fullName, email, dienThoai, ngaySinh, diaChi } = req.body;
+    if (!Number.isInteger(maDocGia) || maDocGia <= 0) return res.status(400).json({ error: 'Mã độc giả không hợp lệ' });
+    if (!fullName?.trim() || !validator.isEmail(email || '') || !/^\d{10}$/.test(dienThoai || '') || !diaChi?.trim() || Number.isNaN(new Date(ngaySinh).getTime())) {
+      return res.status(400).json({ error: 'Vui lòng kiểm tra họ tên, email, số điện thoại, ngày sinh và địa chỉ' });
+    }
+    const duplicate = await DocGia.findOne({ email: email.trim().toLowerCase(), maDocGia: { $ne: maDocGia } });
+    if (duplicate) return res.status(409).json({ error: 'Email đã được sử dụng bởi độc giả khác' });
+    const reader = await DocGia.findOneAndUpdate({ maDocGia }, { $set: { fullName: fullName.trim(), email: email.trim().toLowerCase(), dienThoai, ngaySinh: new Date(ngaySinh), diaChi: diaChi.trim() } }, { new: true, runValidators: true }).select('-password -otp -otpExpiry');
+    if (!reader) return res.status(404).json({ error: 'Không tìm thấy độc giả' });
+    res.json({ message: 'Cập nhật độc giả thành công', reader });
+  } catch (error) {
+    logger.error('Error updating reader by admin', { error: error.message });
+    res.status(500).json({ error: 'Không thể cập nhật độc giả' });
   }
 };
 
@@ -217,11 +236,72 @@ const getProfile = async (req, res) => {
   }
 };
 
+const toggleReaderLock = async (req, res) => {
+  try {
+    const maDocGia = Number(req.params.id);
+    if (!Number.isInteger(maDocGia) || maDocGia <= 0) {
+      return res.status(400).json({ error: 'Mã độc giả không hợp lệ' });
+    }
+
+    const { isLocked, lockType, lockReason, diemUyTin } = req.body;
+    const updateData = {
+      isLocked: Boolean(isLocked),
+      lockType: isLocked ? (lockType || 'borrow_locked') : 'none',
+      lockReason: isLocked ? (lockReason || 'Vi phạm điều khoản thư viện') : null,
+    };
+
+    if (typeof diemUyTin === 'number') {
+      updateData.diemUyTin = Math.max(0, Math.min(100, diemUyTin));
+    }
+
+    const reader = await DocGia.findOneAndUpdate(
+      { maDocGia },
+      updateData,
+      { new: true }
+    ).select('-password -otp -otpExpiry');
+
+    if (!reader) {
+      return res.status(404).json({ error: 'Không tìm thấy độc giả' });
+    }
+
+    logger.info(`Updated reader lock status for #${maDocGia}: isLocked=${updateData.isLocked}, type=${updateData.lockType}`);
+    res.json({ message: 'Cập nhật trạng thái tài khoản thành công', reader });
+  } catch (error) {
+    logger.error('Error updating reader lock status', { error: error.message });
+    res.status(500).json({ error: 'Lỗi server khi cập nhật trạng thái độc giả' });
+  }
+};
+
+const settleReaderDebt = async (req, res) => {
+  try {
+    const maDocGia = Number(req.params.id);
+    if (!Number.isInteger(maDocGia) || maDocGia <= 0) return res.status(400).json({ error: 'Mã độc giả không hợp lệ' });
+    const reader = await DocGia.findOne({ maDocGia });
+    if (!reader) return res.status(404).json({ error: 'Không tìm thấy độc giả' });
+    const loanIds = await PhieuMuon.find({ maDocGia }).distinct('maPhieuMuon');
+    await PhieuTra.updateMany({ maPhieuMuon: { $in: loanIds } }, { $set: { daThanhToan: true } });
+    reader.noBoiThuong = 0;
+    if (reader.lockReason === 'Còn khoản phạt/bồi thường chưa thanh toán') {
+      reader.isLocked = false;
+      reader.lockType = 'none';
+      reader.lockReason = null;
+    }
+    await reader.save();
+    res.json({ message: 'Đã ghi nhận thanh toán và cập nhật tài khoản', reader: reader.toObject() });
+  } catch (error) {
+    logger.error('Error settling reader debt', { error: error.message });
+    res.status(500).json({ error: error.message || 'Không thể ghi nhận thanh toán' });
+  }
+};
+
 module.exports = {
   getAllReaders,
   getReaderById,
+  updateReaderByAdmin,
   getReaderDeletionCheck,
   deleteReader,
   updateProfile,
   getProfile,
+  toggleReaderLock,
+  settleReaderDebt,
 };
